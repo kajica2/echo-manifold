@@ -22,9 +22,9 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
   fading) and Random. Sessions pin the formula, keep the screen awake, and
   remember your last intent so you can resume it.
-- **Capture & share** — record live output to MP3 (192 kbps, auto-download on
-  stop) or export 15/30/60 s WAV (16-bit stereo); save browser-local presets
-  or share exact patches with a URL.
+- **Capture & share** — record live output to MP3 (128–320 kbps, 192 default;
+  encoded in a worker, auto-download on stop) or export 15/30/60 s WAV (16-bit
+  stereo); save browser-local presets or share exact patches with a URL.
 - **Per-frame visualizer** that maps the active formula to a Canvas 2D
   shape (black hole, DNA helix, torus, cymatics, chaos attractor, etc.)
 - **Installable PWA** — works offline with no runtime CDN; light / dark themes

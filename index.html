@@ -1040,6 +1040,11 @@
             background: rgba(0,217,255,0.1);
         }
         .export-pill:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .export-pills[role="radiogroup"] { flex-wrap: wrap; }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
         .export-status {
             font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
             color: var(--text-dim); margin: 12px 0 14px; min-height: 14px;
@@ -1250,6 +1255,8 @@
                         <div>
                             <h3 class="sheet-h3 warn">The Tesla Manifold</h3>
                             <p class="sheet-p">3-6-9 Vortex, Resonance, Radiant Energy.</p>
+                            <h3 class="sheet-h3" style="margin-top: 18px;">Shortcuts</h3>
+                            <p class="sheet-p"><strong>← / →</strong> formulas · <strong>↑ / ↓</strong> tune · <strong>Space</strong> engage / null · <strong>?</strong> this guide</p>
                         </div>
                     </div>
                 </div>
@@ -1276,9 +1283,16 @@
                     <p class="sheet-p">Record the live output and download as a 44.1 kHz 16-bit stereo WAV file. Engage the engine before recording. Or hit the red REC dot in the header to record free-form and auto-download an MP3 when you press stop.</p>
                     <div class="preset-section-head" style="margin-top: 18px;">Length</div>
                     <div class="export-pills" role="radiogroup" aria-label="Recording length">
-                        <button class="export-pill" type="button" role="radio" data-length="15" aria-checked="false">15s</button>
-                        <button class="export-pill" type="button" role="radio" data-length="30" aria-checked="true">30s</button>
-                        <button class="export-pill" type="button" role="radio" data-length="60" aria-checked="false">60s</button>
+                        <button class="export-pill export-length" type="button" role="radio" data-length="15" aria-checked="false">15s</button>
+                        <button class="export-pill export-length" type="button" role="radio" data-length="30" aria-checked="true">30s</button>
+                        <button class="export-pill export-length" type="button" role="radio" data-length="60" aria-checked="false">60s</button>
+                    </div>
+                    <div class="preset-section-head" style="margin-top: 18px;">MP3 quality (REC button)</div>
+                    <div class="export-pills" role="radiogroup" aria-label="MP3 bitrate">
+                        <button class="export-pill export-bitrate" type="button" role="radio" data-bitrate="128" aria-checked="false">128k</button>
+                        <button class="export-pill export-bitrate" type="button" role="radio" data-bitrate="192" aria-checked="true">192k</button>
+                        <button class="export-pill export-bitrate" type="button" role="radio" data-bitrate="256" aria-checked="false">256k</button>
+                        <button class="export-pill export-bitrate" type="button" role="radio" data-bitrate="320" aria-checked="false">320k</button>
                     </div>
                     <div class="export-status" id="export-status"></div>
                     <div class="export-progress" id="export-progress"><div class="export-progress-bar" id="export-progress-bar"></div></div>
@@ -1290,6 +1304,7 @@
 
     <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 
     <!-- PWA update toast (separate so it can include a button) -->
     <div id="update-toast" class="update-toast" role="status" aria-live="polite" hidden>
@@ -1742,10 +1757,11 @@
 
                 const nodeRef = { osc, gain };
                 this.genNodes.push(nodeRef);
-                setTimeout(() => {
+                osc.onended = () => {
+                    try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {}
                     const idx = this.genNodes.indexOf(nodeRef);
                     if (idx > -1) this.genNodes.splice(idx, 1);
-                }, (atk + rel + 1) * 1000);
+                };
             }
 
             getEuclidPattern(steps, pulses) {
@@ -1813,7 +1829,7 @@
                     try { osc.stop(now + 0.1); } catch(e){}
                 }
 
-                setTimeout(() => { try { osc.disconnect(); } catch(e){} }, 500);
+                osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
             }
 
             tickChaos() {
@@ -1867,7 +1883,7 @@
                 osc.start(now);
                 try { osc.stop(now + dur + 0.1); } catch(e){}
 
-                setTimeout(() => { try { osc.disconnect(); } catch(e){} }, (dur+0.2)*1000);
+                osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
             }
 
             tickPhi() {
@@ -1912,7 +1928,7 @@
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
 
                 try { osc.stop(now + 0.7); } catch(e){}
-                setTimeout(() => { try { osc.disconnect(); } catch(e){} }, 700);
+                osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
             }
 
             tickCellular() {
@@ -1969,7 +1985,7 @@
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
 
                 try { osc.stop(now + 0.5); } catch(e){}
-                setTimeout(() => { try { osc.disconnect(); } catch(e){} }, 500);
+                osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
             }
 
             build(formula, layerKey) {
@@ -2281,8 +2297,39 @@
         window.onresize = resize;
         resize();
 
+        /* ---- Render scheduler: visibility pause + low-power frame budget ---- */
+        let drawRaf = null;
+        let lastDrawAt = 0;
+        function prefersReducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+        function isLowPowerDevice() {
+            const conn = navigator.connection;
+            return prefersReducedMotion() || !!(conn && conn.saveData) ||
+                (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+                window.innerWidth < 700;
+        }
+        function frameBudgetMs() {
+            if (prefersReducedMotion()) return 250; // near-static redraw under reduced motion
+            return isLowPowerDevice() ? 1000 / 30 : 0;
+        }
+        function scheduleDraw() {
+            if (drawRaf !== null || document.hidden) return;
+            drawRaf = requestAnimationFrame(draw);
+        }
+
         function draw() {
-            const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            drawRaf = null;
+            if (document.hidden) return;
+            const nowPerf = performance.now();
+            const budget = frameBudgetMs();
+            if (budget > 0 && lastDrawAt && (nowPerf - lastDrawAt) < budget - 1) {
+                if (modal.classList.contains('modal-closed')) scheduleDraw();
+                return;
+            }
+            lastDrawAt = nowPerf;
+
+            const REDUCE = prefersReducedMotion();
             const w = mainCanvas.width, h = mainCanvas.height, cx = w/2, cy = h/2;
 
             const speedMult = 0.5 + state.temperature * 1.5;
@@ -2293,8 +2340,8 @@
             mainCtx.shadowBlur = state.resonance * 30;
             mainCtx.shadowColor = SECTIONS[state.active?.section]?.color || '#00d9ff';
 
-            if (audio.analyser) audio.analyser.getByteFrequencyData(state.fftData);
-            const level = Array.from(state.fftData.slice(0, 30)).reduce((a,b)=>a+b,0)/(30*255);
+            if (audio.analyser && !REDUCE) audio.analyser.getByteFrequencyData(state.fftData);
+            const level = REDUCE ? 0.32 : Array.from(state.fftData.slice(0, 30)).reduce((a,b)=>a+b,0)/(30*255);
 
             mainCtx.fillStyle = 'rgba(2, 2, 5, 0.15)';
             mainCtx.fillRect(0, 0, w, h);
@@ -2653,7 +2700,7 @@
                 document.getElementById('displacement-val').textContent = (level * 100).toFixed(2) + "%";
                 document.getElementById('disp-bar').style.width = (level * 100) + "%";
             }
-            if (modal.classList.contains('modal-closed')) requestAnimationFrame(draw);
+            if (modal.classList.contains('modal-closed')) scheduleDraw();
         }
 
         function buildUI() {
@@ -2985,6 +3032,7 @@
 
             state.genMode = genModes[nextIdx];
             updateGenBtnUI();
+            announce('Generative mode: ' + (SESSION_MODE_NAMES[state.genMode] || state.genMode));
             saveState();
 
             if (state.isPlaying) {
@@ -3010,6 +3058,15 @@
             t.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+        }
+
+        let srTimer = null;
+        function announce(msg) {
+            const el = document.getElementById('sr-status');
+            if (!el) return;
+            el.textContent = '';
+            if (srTimer) clearTimeout(srTimer);
+            srTimer = setTimeout(() => { el.textContent = msg; }, 40);
         }
 
         /* ---- Presets ---- */
@@ -3293,7 +3350,7 @@
             return new Blob([buffer], { type: 'audio/wav' });
         }
 
-        /* ---- MP3 encoder (LAME, 192 kbps) ---- */
+        /* ---- MP3 encoder (LAME fallback; production path runs in mp3-worker.js) ---- */
         function floatTo16(input) {
             const out = new Int16Array(input.length);
             for (let i = 0; i < input.length; i++) {
@@ -3327,6 +3384,102 @@
             return new Blob(parts, { type: 'audio/mpeg' });
         }
 
+        /* ---- MP3 encoder worker + bitrate preference ---- */
+        const MP3_BITRATE_KEY = 'echo-mp3-bitrate';
+        const MP3_BITRATES = [128, 192, 256, 320];
+        let mp3Bitrate = 192;
+        try {
+            const savedBr = Number(localStorage.getItem(MP3_BITRATE_KEY));
+            if (MP3_BITRATES.includes(savedBr)) mp3Bitrate = savedBr;
+        } catch (e) {}
+
+        function setMp3Bitrate(kbps) {
+            if (!MP3_BITRATES.includes(kbps)) return;
+            mp3Bitrate = kbps;
+            try { localStorage.setItem(MP3_BITRATE_KEY, String(kbps)); } catch (e) {}
+            document.querySelectorAll('.export-bitrate').forEach(p => {
+                p.setAttribute('aria-checked', String(Number(p.dataset.bitrate) === kbps));
+            });
+            const btn = document.getElementById('rec-btn');
+            if (btn && !btn.classList.contains('recording')) {
+                btn.title = `Record audio to ${kbps} kbps MP3`;
+                btn.setAttribute('aria-label', `Record audio to ${kbps} kbps MP3`);
+            }
+        }
+
+        let mp3WorkerSeq = 0;
+        function encodeMP3Async(audioBuffer, bitrate, onProgress) {
+            bitrate = bitrate || mp3Bitrate || 192;
+            return new Promise((resolve, reject) => {
+                if (typeof Worker === 'undefined') {
+                    try { resolve(encodeMP3(audioBuffer, bitrate)); } catch (e) { reject(e); }
+                    return;
+                }
+                let worker;
+                try {
+                    worker = new Worker(new URL('mp3-worker.js', document.baseURI));
+                } catch (e) {
+                    try { resolve(encodeMP3(audioBuffer, bitrate)); } catch (e2) { reject(e2); }
+                    return;
+                }
+                const id = ++mp3WorkerSeq;
+                const channels = Math.min(2, audioBuffer.numberOfChannels);
+                const left = audioBuffer.getChannelData(0).slice();
+                const right = channels > 1 ? audioBuffer.getChannelData(1).slice() : null;
+                let settled = false;
+                const cleanup = () => { try { worker.terminate(); } catch (e) {} };
+                const fallback = (why) => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    try {
+                        resolve(encodeMP3(audioBuffer, Math.min(bitrate, 192)));
+                    } catch (e) {
+                        reject(new Error(why || (e && e.message) || 'MP3 encode failed'));
+                    }
+                };
+                worker.onmessage = (ev) => {
+                    const m = ev.data || {};
+                    if (m.id !== id) return;
+                    if (m.type === 'progress') {
+                        if (typeof onProgress === 'function') onProgress(m.pct);
+                        return;
+                    }
+                    if (m.type === 'done') {
+                        if (settled) return;
+                        settled = true;
+                        cleanup();
+                        resolve(new Blob([m.buffer], { type: 'audio/mpeg' }));
+                    } else {
+                        fallback(m.message);
+                    }
+                };
+                worker.onerror = () => fallback('MP3 worker failed');
+                const transfers = [left.buffer];
+                if (right) transfers.push(right.buffer);
+                worker.postMessage({
+                    id, channels,
+                    sampleRate: audioBuffer.sampleRate,
+                    bitrate,
+                    left: left.buffer,
+                    right: right ? right.buffer : null
+                }, transfers);
+            });
+        }
+
+        /* Decode a recorded MediaRecorder blob using the shared AudioContext when possible. */
+        async function decodeRecordedBuffer(arrayBuf) {
+            if (audio.ctx && typeof audio.ctx.decodeAudioData === 'function') {
+                try { return await audio.ctx.decodeAudioData(arrayBuf.slice(0)); } catch (e) {}
+            }
+            const tmp = new (window.AudioContext || window.webkitAudioContext)();
+            try {
+                return await tmp.decodeAudioData(arrayBuf.slice(0));
+            } finally {
+                try { tmp.close(); } catch (e) {}
+            }
+        }
+
         function downloadBlob(blob, filename) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3348,7 +3501,7 @@
 
         function setExportLength(seconds) {
             exportLength = seconds;
-            document.querySelectorAll('.export-pill').forEach(p => {
+            document.querySelectorAll('.export-length').forEach(p => {
                 const match = Number(p.dataset.length) === seconds;
                 p.setAttribute('aria-checked', String(match));
             });
@@ -3435,9 +3588,7 @@
                 setExportStatus('Encoding…', 'rec');
                 try {
                     const arrayBuf = await blob.arrayBuffer();
-                    const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    const audioBuf = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
-                    decodeCtx.close().catch(() => {});
+                    const audioBuf = await decodeRecordedBuffer(arrayBuf);
                     const wav = encodeWAV(audioBuf);
                     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
                     const fname = `echo-${(state.active && state.active.id) || 'silent'}-${exportLength}s-${stamp}.wav`;
@@ -3484,9 +3635,13 @@
         }
 
         (function wireExport() {
-            document.querySelectorAll('.export-pill').forEach(p => {
+            document.querySelectorAll('.export-length').forEach(p => {
                 p.addEventListener('click', () => setExportLength(Number(p.dataset.length)));
             });
+            document.querySelectorAll('.export-bitrate').forEach(p => {
+                p.addEventListener('click', () => setMp3Bitrate(Number(p.dataset.bitrate)));
+            });
+            setMp3Bitrate(mp3Bitrate);
             const exportBtn = document.getElementById('export-btn');
             if (exportBtn) {
                 exportBtn.addEventListener('click', () => {
@@ -3514,8 +3669,8 @@
             if (!btn) return;
             btn.classList.toggle('recording', !!recording);
             btn.setAttribute('aria-pressed', String(!!recording));
-            btn.title = recording ? 'Stop recording & download MP3' : 'Record audio to MP3';
-            btn.setAttribute('aria-label', recording ? 'Stop recording and download MP3' : 'Record audio to MP3');
+            btn.title = recording ? 'Stop recording & download MP3' : `Record audio to ${mp3Bitrate} kbps MP3`;
+            btn.setAttribute('aria-label', recording ? 'Stop recording and download MP3' : `Record audio to ${mp3Bitrate} kbps MP3`);
             const timeEl = btn.querySelector('.rec-time');
             if (timeEl) timeEl.textContent = recording ? formatRecTime(elapsed) : '';
         }
@@ -3598,14 +3753,15 @@
                 showToast('Encoding MP3…');
                 try {
                     const arrayBuf = await blob.arrayBuffer();
-                    const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    const audioBuf = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
-                    decodeCtx.close().catch(() => {});
-                    const mp3 = encodeMP3(audioBuf, 192);
+                    const audioBuf = await decodeRecordedBuffer(arrayBuf);
+                    const bitrate = mp3Bitrate;
+                    const mp3 = await encodeMP3Async(audioBuf, bitrate, (pct) => {
+                        showToast(`Encoding MP3 (${bitrate} kbps)… ${Math.round(pct * 100)}%`);
+                    });
                     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
                     const fname = `echo-${(state.active && state.active.id) || 'silent'}-${duration.toFixed(0)}s-${stamp}.mp3`;
                     downloadBlob(mp3, fname);
-                    showToast(`Saved MP3 · ${duration.toFixed(1)}s · ${(mp3.size / 1024).toFixed(0)} KB`);
+                    showToast(`Saved MP3 · ${duration.toFixed(1)}s · ${bitrate} kbps · ${(mp3.size / 1024).toFixed(0)} KB`);
                 } catch (err) {
                     showToast('MP3 encode failed: ' + (err && err.message || err));
                 } finally {
@@ -3967,9 +4123,13 @@
             }
         }
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden) return;
+            if (document.hidden) {
+                if (drawRaf !== null) { cancelAnimationFrame(drawRaf); drawRaf = null; }
+                return;
+            }
             sessionGuard();
             if (activeSession && state.isPlaying) acquireWakeLock();
+            if (modal.classList.contains('modal-closed')) scheduleDraw();
         });
 
         (function wireSessionResume() {
@@ -4070,7 +4230,7 @@
             const target = (lastFocus && lastFocus.isConnected && lastFocus !== document.body) ? lastFocus
                 : (modalOpener && modalOpener.isConnected && modalOpener !== document.body ? modalOpener : infoBtn);
             target.focus();
-            requestAnimationFrame(draw);
+            scheduleDraw();
         };
         closeBtn.onclick = closeModal;
         modal.onclick = (e) => {
@@ -4102,6 +4262,13 @@
             }
 
             const t = e.target;
+            if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                const tag = t && t.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+                e.preventDefault();
+                if (modal.classList.contains('modal-closed')) openModal('about');
+                return;
+            }
             const onInteractive = t && t.closest && t.closest('input, textarea, select, button, [role="button"], [tabindex]');
             if (onInteractive) return;
 
@@ -4294,7 +4461,7 @@
             }, 1000);
             resize();
             buildUI();
-            draw();
+            scheduleDraw();
         }, 2000);
 
         // Expose minimal handles for the verify script (Puppeteer smoke).
