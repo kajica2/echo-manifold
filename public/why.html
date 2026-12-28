@@ -394,8 +394,10 @@
         position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
         border-radius: 20px; padding: 22px 20px; border: 1px solid var(--hairline); background: var(--card);
         min-height: 220px; transition: border-color 0.3s, transform 0.5s var(--ease-spring);
+        color: inherit; text-decoration: none;
     }
     .intent:hover { border-color: var(--hairline-strong); transform: translateY(-3px); }
+    .intent:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .intent::after {
         content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%;
         background: radial-gradient(circle, color-mix(in srgb, var(--ic, var(--cyan)) 28%, transparent), transparent 70%);
@@ -411,6 +413,11 @@
     .intent .itag { font-size: 13.5px; color: var(--text); line-height: 1.35; }
     .intent p { color: var(--dim); font-size: 12.5px; line-height: 1.65; }
     .intent .imeta { margin-top: auto; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+    .intent .istart {
+        font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--ic, var(--cyan)); opacity: 0.85; transition: transform 0.35s var(--ease-spring), opacity 0.25s;
+    }
+    .intent:hover .istart { opacity: 1; transform: translateX(4px); }
     .session-note {
         margin-top: 18px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; line-height: 1.9;
         text-transform: uppercase; color: var(--faint);
@@ -953,43 +960,48 @@
                 <p class="lead">Not sure where to start? Pick an intention instead of a formula. ECHO chooses the formula, generative mode and macro balance that fit it, pins the formula in place, and — for timed sittings — fades itself out when the clock runs out.</p>
             </div>
             <div class="session-cards">
-                <article class="intent reveal" style="--ic:#00d9ff">
+                <a class="intent reveal" href="./?intent=meditation" style="--ic:#00d9ff" aria-label="Start Meditation in ECHO">
                     <div class="iglyph" aria-hidden="true">◎</div>
                     <div class="iname">Meditation</div>
                     <div class="itag">Settle into stillness</div>
                     <p>Low, slow ground tones wrapped in drifting clouds. Let thoughts pass.</p>
                     <span class="imeta">Schumann Resonance · ∞ Ambient · open</span>
-                </article>
-                <article class="intent reveal" style="--ic:#a855f7">
+                    <span class="istart" aria-hidden="true">Start session →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=awareness" style="--ic:#a855f7" aria-label="Start Awareness in ECHO">
                     <div class="iglyph" aria-hidden="true">◉</div>
                     <div class="iname">Awareness</div>
                     <div class="itag">Presence without effort</div>
                     <p>Clear tones spaced by the golden ratio — room to notice what is here.</p>
                     <span class="imeta">The Present · Φ Phi · open</span>
-                </article>
-                <article class="intent reveal" style="--ic:#34d399">
+                    <span class="istart" aria-hidden="true">Start session →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=calm" style="--ic:#34d399" aria-label="Start Calm Abiding in ECHO">
                     <div class="iglyph" aria-hidden="true">◍</div>
                     <div class="iname">Calm Abiding</div>
                     <div class="itag">Stability without strain</div>
                     <p>Even, breathing pulses — attention resting on a quiet rhythm.</p>
                     <span class="imeta">Living Water · ◴ Euclidean · open</span>
-                </article>
-                <article class="intent reveal" style="--ic:#facc15">
+                    <span class="istart" aria-hidden="true">Start session →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=timed&amp;minutes=20" style="--ic:#facc15" aria-label="Start a 20 minute Timed Session in ECHO">
                     <div class="iglyph" aria-hidden="true">◷</div>
                     <div class="iname">Timed Session</div>
                     <div class="itag">A beginning and an end</div>
                     <p>A complete arc on Chronos. Pick 5–60 minutes and the engine fades itself out.</p>
                     <span class="imeta">Chronos · Φ Phi · 5–60 min · auto-fade</span>
-                </article>
-                <article class="intent reveal" style="--ic:#ff2d87">
+                    <span class="istart" aria-hidden="true">Start 20 min →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=random" style="--ic:#ff2d87" aria-label="Start a Random session in ECHO">
                     <div class="iglyph" aria-hidden="true">⁂</div>
                     <div class="iname">Random</div>
                     <div class="itag">Let the manifold decide</div>
                     <p>Rolls a fresh, coherent formula, mode and macro set every time.</p>
                     <span class="imeta">Any formula · any mode · fresh roll</span>
-                </article>
+                    <span class="istart" aria-hidden="true">Start session →</span>
+                </a>
             </div>
-            <p class="session-note reveal">Sessions remember your last intent · keep the screen awake while active · every macro stays adjustable · press ENGAGE or Null to end at any time.</p>
+            <p class="session-note reveal">Pick a card to launch it straight in the app · sessions remember your last intent · keep the screen awake while active · every macro stays adjustable · press ENGAGE or Null to end at any time.</p>
         </div>
     </section>
 

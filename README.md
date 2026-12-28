@@ -36,7 +36,11 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   persist and follow the system preference.
 - **Why page** — the marketing/field-guide page lives at `why.html`
   (<https://kajica2.github.io/echo-manifold/why.html>) with its own light/dark
-  toggle synced to the app.
+  toggle synced to the app; its session cards deep-link into the app with
+  `?intent=meditation|awareness|calm|timed&minutes=20|random`.
+- **Reload behaviour** — ENGAGE resumes the last active formula (or starts the
+  `intent` from the URL), and sessions remember the last intent for one-tap
+  resume from the Sessions pane.
 
 ## Design system
 
@@ -72,6 +76,19 @@ npm run dev      # http://localhost:5174
 npm run build    # outputs dist/ (HTML minified with inline CSS/JS)
 npm run preview  # http://localhost:4173
 ```
+
+### Test
+
+```bash
+npx playwright install chromium   # once
+npm test                          # builds dist/ then runs Playwright smoke tests
+```
+
+Playwright covers boot/crossfade/stop, mode picker + Turing/Markov/Perlin Drift
+persistence, restored-formula resume + `?intent=` deep links, worker MP3
+recording + fallback, theme sync between app and `why.html`, keyboard
+shortcuts, responsive overflow at 320–1440 px and PWA precache contents. CI
+runs the suite before the Pages deploy.
 
 The build pipeline minifies `dist/index.html` and `dist/why.html` with
 `html-minifier-terser` before the PWA service worker hashes its precache

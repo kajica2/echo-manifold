@@ -1600,7 +1600,6 @@
         </div>
     </main>
 
-    <script src="lamejs.min.js"></script>
     <script>
         // ECHO Manifold 5.0 — Harmonic / Quantum Resonance Engine
         // Ported verbatim from the Gemini Canvas artifact. Standalone:
@@ -3767,16 +3766,17 @@
         let mp3WorkerSeq = 0;
         function encodeMP3Async(audioBuffer, bitrate, onProgress) {
             bitrate = bitrate || mp3Bitrate || 192;
+            const mainThreadFallback = () => ensureLame().then(() => encodeMP3(audioBuffer, Math.min(bitrate, 192)));
             return new Promise((resolve, reject) => {
                 if (typeof Worker === 'undefined') {
-                    try { resolve(encodeMP3(audioBuffer, bitrate)); } catch (e) { reject(e); }
+                    mainThreadFallback().then(resolve, reject);
                     return;
                 }
                 let worker;
                 try {
                     worker = new Worker(new URL('mp3-worker.js', document.baseURI));
                 } catch (e) {
-                    try { resolve(encodeMP3(audioBuffer, bitrate)); } catch (e2) { reject(e2); }
+                    mainThreadFallback().then(resolve, reject);
                     return;
                 }
                 const id = ++mp3WorkerSeq;
@@ -3789,11 +3789,9 @@
                     if (settled) return;
                     settled = true;
                     cleanup();
-                    try {
-                        resolve(encodeMP3(audioBuffer, Math.min(bitrate, 192)));
-                    } catch (e) {
+                    mainThreadFallback().then(resolve, (e) => {
                         reject(new Error(why || (e && e.message) || 'MP3 encode failed'));
-                    }
+                    });
                 };
                 worker.onmessage = (ev) => {
                     const m = ev.data || {};
@@ -4058,7 +4056,6 @@
             if (exportRecorder) { showToast('Export recording in progress'); return; }
             if (!audio.ctx || !audio.master) { showToast('Audio not ready — press ENGAGE first'); return; }
             if (!state.isPlaying) { showToast('Engine is silent — press ENGAGE first'); return; }
-            try { await ensureLame(); } catch (e) { showToast('MP3 encoder not loaded'); return; }
 
             let dest;
             try {
@@ -4605,13 +4602,30 @@
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         });
 
+        function parseLaunchIntent() {
+            try {
+                const params = new URLSearchParams(location.search);
+                const id = params.get('intent');
+                if (!id || !INTENTS[id]) return null;
+                const minsRaw = Number(params.get('minutes'));
+                const minutes = INTENTS[id].timed && SESSION_DURATIONS.includes(minsRaw) ? minsRaw : undefined;
+                return { id, minutes };
+            } catch (e) { return null; }
+        }
+
         document.getElementById('enter-btn').onclick = async () => {
             await audio.setup();
-            activate(SECTIONS.spacetime.formulas[0]);
-
+            const launch = parseLaunchIntent();
             const intro = document.getElementById('intro-overlay');
             intro.style.opacity = '0';
             setTimeout(() => intro.remove(), 1000);
+            if (launch) {
+                await startSession(launch.id, launch.minutes ? { minutes: launch.minutes } : undefined);
+            } else if (state.active) {
+                activate(state.active);
+            } else {
+                activate(SECTIONS.spacetime.formulas[0]);
+            }
         };
 
         document.addEventListener('keydown', (e) => {

@@ -9,4 +9,7 @@ npm-debug.log*
 .env
 .env.local
 preview-probe.mjs
+test-results/
+playwright-report/
+blob-report/
 .vercel
