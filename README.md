@@ -30,8 +30,8 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
 - **Installable PWA** — works offline with no runtime CDN; light / dark themes
   persist and follow the system preference.
 - **Why page** — the marketing/field-guide page lives at `why.html`
-  (`/why.html` on the deployed site) with its own light/dark toggle synced to
-  the app.
+  (<https://kajica2.github.io/echo-manifold/why.html>) with its own light/dark
+  toggle synced to the app.
 
 ## Design system
 

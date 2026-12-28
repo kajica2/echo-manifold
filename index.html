@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ECHO · Harmonic Manifold 5.0</title>
-    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 5 generative modes (Eno/Euclid/Chaos/Phi/Cellular). Standalone audio-reactive engine, no library required.">
+    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 5 generative modes (Eno/Euclid/Chaos/Phi/Cellular), 5 intent sessions, smooth crossfades and one-tap MP3/WAV export. Standalone audio-reactive engine, no library required.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ECHO · Harmonic Manifold">
     <meta property="og:title" content="ECHO · Harmonic Manifold 5.0">
@@ -1234,6 +1234,7 @@
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
                     <p class="sheet-p">Welcome to the APTFS Universe. This engine uses real-time math to generate audio and visuals. It's basically a synthesizer for the laws of physics.</p>
+                    <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session or Random — and the engine tunes the formula, mode and macros for you. Changing formulas crossfades the sound and visuals smoothly.</p>
                     <p class="sheet-p"><a href="why.html" style="color:var(--cyan); text-decoration:underline; text-underline-offset:3px;">Why ECHO? Read the field guide →</a></p>
                     <div class="sheet-bloc">
                         <div>
@@ -2101,6 +2102,7 @@
             }
 
             play(f) {
+                this.cancelCrossfade();
                 const now = this.ctx.currentTime;
                 this.kill(this.layers.A); this.kill(this.layers.B);
                 this.cur = 'A';
@@ -2111,23 +2113,50 @@
                 audio.setGenMode(state.genMode);
             }
 
-            crossfade(f) {
-                state.isCF = true;
+            cancelCrossfade() {
+                if (this._cfCleanup) { clearTimeout(this._cfCleanup); this._cfCleanup = null; }
+                state.isCF = false;
+                const alertEl = document.getElementById('crossfade-alert');
+                if (alertEl) alertEl.style.opacity = '0';
+            }
+
+            holdGainAtNow(param, now) {
+                try { param.cancelScheduledValues(now); } catch (e) {}
+                try { param.setValueAtTime(param.value, now); } catch (e) {}
+            }
+
+            crossfade(f, duration = 15) {
                 const now = this.ctx.currentTime;
-                const nxt = this.cur === 'A' ? 'B' : 'A';
+                // If a fade is already in flight (rapid browsing), settle faster.
+                const dur = Math.max(0.1, state.isCF ? Math.min(duration, 1.4) : duration);
                 const prv = this.cur;
+                const nxt = prv === 'A' ? 'B' : 'A';
+
+                // A newer transition supersedes any pending cleanup from an older one.
+                if (this._cfCleanup) { clearTimeout(this._cfCleanup); this._cfCleanup = null; }
+
+                // Reuse the other layer: clear leftover nodes and any scheduled gain ramps.
+                this.kill(this.layers[nxt]);
+                const nxtGain = this.layers[nxt].gain.gain;
+                try { nxtGain.cancelScheduledValues(now); } catch (e) {}
+                nxtGain.setValueAtTime(0, now);
                 this.build(f, nxt);
-                this.layers[nxt].gain.gain.setValueAtTime(0, now);
-                this.layers[nxt].gain.gain.linearRampToValueAtTime(1, now + 15);
-                this.layers[prv].gain.gain.setValueAtTime(1, now);
-                this.layers[prv].gain.gain.linearRampToValueAtTime(0, now + 15);
-                document.getElementById('crossfade-alert').style.opacity = '1';
-                setTimeout(() => {
+                nxtGain.linearRampToValueAtTime(1, now + dur);
+
+                const prvGain = this.layers[prv].gain.gain;
+                this.holdGainAtNow(prvGain, now);
+                prvGain.linearRampToValueAtTime(0, now + dur);
+                this.cur = nxt;
+
+                state.isCF = true;
+                const alertEl = document.getElementById('crossfade-alert');
+                if (alertEl) alertEl.style.opacity = '1';
+                this._cfCleanup = setTimeout(() => {
+                    this._cfCleanup = null;
                     this.kill(this.layers[prv]);
-                    this.cur = nxt;
                     state.isCF = false;
-                    document.getElementById('crossfade-alert').style.opacity = '0';
-                }, 15000);
+                    if (alertEl) alertEl.style.opacity = '0';
+                }, dur * 1000 + 60);
             }
 
             kill(layer) {
@@ -2137,7 +2166,11 @@
                 layer.panners = [];
                 layer.harmonics = [];
                 layer.tuners = [];
-                if(layer.gain) layer.gain.gain.setValueAtTime(0, this.ctx.currentTime);
+                if(layer.gain) {
+                    const g = layer.gain.gain;
+                    try { g.cancelScheduledValues(this.ctx.currentTime); } catch (e) {}
+                    try { g.setValueAtTime(0, this.ctx.currentTime); } catch (e) {}
+                }
             }
 
             setVol(v) { if(this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
@@ -2209,6 +2242,35 @@
         const mainCtx = mainCanvas.getContext('2d');
         const waveCanvas = document.getElementById('wave-canvas');
         const waveCtx = waveCanvas.getContext('2d');
+
+        /* ---- Visual cross-dissolve between formulas ---- */
+        const vizPrevCanvas = document.createElement('canvas');
+        const vizPrevCtx = vizPrevCanvas.getContext('2d');
+        let vizFadeStart = 0;
+        let vizFadeDur = 1200;
+
+        function beginVisualTransition(ms) {
+            if (!mainCanvas.width || !mainCanvas.height) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vizFadeStart = 0; return; }
+            vizPrevCanvas.width = mainCanvas.width;
+            vizPrevCanvas.height = mainCanvas.height;
+            vizPrevCtx.clearRect(0, 0, vizPrevCanvas.width, vizPrevCanvas.height);
+            vizPrevCtx.drawImage(mainCanvas, 0, 0);
+            vizFadeDur = ms || 1200;
+            vizFadeStart = performance.now();
+        }
+
+        function animateFormulaInfo() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            ['viz-title', 'viz-desc', 'viz-formula'].forEach((id, i) => {
+                const el = document.getElementById(id);
+                if (!el || typeof el.animate !== 'function') return;
+                el.animate(
+                    [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 520, delay: i * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
+                );
+            });
+        }
 
         function resize() {
             mainCanvas.width = mainCanvas.clientWidth * window.devicePixelRatio;
@@ -2514,6 +2576,16 @@
 
             mainCtx.globalCompositeOperation = 'source-over';
 
+            if (vizFadeStart) {
+                const t = Math.min(1, (performance.now() - vizFadeStart) / vizFadeDur);
+                const eased = t * t * (3 - 2 * t); // smoothstep
+                mainCtx.save();
+                mainCtx.globalAlpha = 1 - eased;
+                mainCtx.drawImage(vizPrevCanvas, 0, 0, w, h);
+                mainCtx.restore();
+                if (t >= 1) vizFadeStart = 0;
+            }
+
             waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
             const slice = waveCanvas.width / 128;
             for(let i=0; i<128; i++) {
@@ -2522,7 +2594,7 @@
                 waveCtx.fillRect(i * slice, waveCanvas.height - val, slice - 1, val);
             }
 
-            if (state.isPlaying && !state.isCF) {
+            if (state.isPlaying) {
                 const nowMs = Date.now();
                 const timeDisplay = document.getElementById('time-display');
                 const timerCap = document.getElementById('timer-cap');
@@ -2552,12 +2624,13 @@
 
                     progressBar.style.width = `${(el / state.duration) * 100}%`;
 
-                    if (el >= state.duration - 15) {
+                    if (el >= state.duration - 15 && !state.isCF) {
                         const curIdx = allFormulas.findIndex(f => f.id === state.active.id);
                         const nextIdx = (curIdx + 1) % allFormulas.length;
                         const nextF = allFormulas[nextIdx];
 
-                        audio.crossfade(nextF);
+                        beginVisualTransition(1400);
+                        audio.crossfade(nextF, 15);
 
                         state.active = nextF;
                         state.startTime = Date.now();
@@ -2571,6 +2644,7 @@
                         vizFormula.style.color = secColor;
                         vizFormula.style.textShadow = `0 0 10px ${secColor}40`;
                         document.getElementById('viz-desc').textContent = nextF.desc;
+                        animateFormulaInfo();
 
                         buildUI();
                     }
@@ -2690,6 +2764,8 @@
             });
         }
 
+        const MANUAL_CROSSFADE_SECONDS = 3.5;
+
         async function activate(f) {
             if (!audio.init) await audio.setup();
 
@@ -2701,6 +2777,10 @@
                     }
                 }
             }
+
+            const wasPlaying = state.isPlaying && audio.init && !!audio.master;
+            const switching = !!state.active && state.active.id !== f.id;
+            if ((wasPlaying || switching) && typeof beginVisualTransition === 'function') beginVisualTransition(1300);
 
             state.active = f;
             state.isPlaying = true;
@@ -2716,8 +2796,14 @@
             vizFormula.style.textShadow = `0 0 10px ${secColor}40`;
 
             document.getElementById('viz-desc').textContent = f.desc;
+            if (typeof animateFormulaInfo === 'function') animateFormulaInfo();
 
-            audio.play(f);
+            if (wasPlaying) {
+                audio.crossfade(f, MANUAL_CROSSFADE_SECONDS);
+                if (state.genMode) audio.setGenMode(state.genMode);
+            } else {
+                audio.play(f);
+            }
             buildUI();
             saveState();
         }
@@ -2734,8 +2820,15 @@
 
         document.getElementById('start-btn').onclick = async () => {
             await audio.setup();
-            if (state.active) audio.play(state.active);
-            else activate(SECTIONS.spacetime.formulas[0]);
+            if (state.active) {
+                if (state.isPlaying) {
+                    audio.crossfade(state.active, MANUAL_CROSSFADE_SECONDS);
+                    beginVisualTransition(1300);
+                    animateFormulaInfo();
+                } else {
+                    audio.play(state.active);
+                }
+            } else activate(SECTIONS.spacetime.formulas[0]);
         };
 
         document.getElementById('stop-btn').onclick = () => {
@@ -3690,9 +3783,11 @@
         function stopEngineCore(title) {
             state.isPlaying = false;
             state.active = null;
+            audio.cancelCrossfade();
             audio.kill(audio.layers.A); audio.kill(audio.layers.B);
             audio.setGenMode('off');
             restoreMasterGain();
+            vizFadeStart = 0;
             document.getElementById('viz-title').textContent = title || 'Field Nullified';
             document.getElementById('viz-formula').textContent = 'λ = select_node';
             document.getElementById('time-display').textContent = '00:00';
