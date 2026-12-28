@@ -6,6 +6,19 @@
 <title>Why ECHO · Harmonic Manifold 5.0</title>
 <meta name="description" content="ECHO turns math into audio in your browser. 30 formulas, 5 generative modes, zero samples, zero installs — record straight to MP3 or WAV. Here's why that's worth your next five minutes.">
 <meta name="theme-color" content="#05050a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ECHO · Harmonic Manifold">
+<meta property="og:title" content="Why ECHO · Harmonic Manifold 5.0">
+<meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
+<meta property="og:url" content="https://kajica2.github.io/echo-manifold/why.html">
+<meta property="og:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ECHO Harmonic Manifold — generative audio engine landing page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why ECHO · Harmonic Manifold 5.0">
+<meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export.">
+<meta name="twitter:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
 <script>
     // Theme bootstrap — share the app's preference, fall back to system, avoid flash.
     try {
@@ -373,6 +386,37 @@
     .mode p { color: var(--dim); font-size: 13px; line-height: 1.6; }
     .mode .algo { margin-top: auto; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
 
+    /* ---- Intent sessions ---- */
+    .session-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    @media (max-width: 1000px) { .session-cards { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .session-cards { grid-template-columns: 1fr; } }
+    .intent {
+        position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
+        border-radius: 20px; padding: 22px 20px; border: 1px solid var(--hairline); background: var(--card);
+        min-height: 220px; transition: border-color 0.3s, transform 0.5s var(--ease-spring);
+    }
+    .intent:hover { border-color: var(--hairline-strong); transform: translateY(-3px); }
+    .intent::after {
+        content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--ic, var(--cyan)) 28%, transparent), transparent 70%);
+        pointer-events: none;
+    }
+    .intent .iglyph {
+        width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; font-size: 17px; line-height: 1;
+        color: var(--ic, var(--cyan));
+        border: 1px solid color-mix(in srgb, var(--ic, var(--cyan)) 35%, transparent);
+        background: color-mix(in srgb, var(--ic, var(--cyan)) 10%, transparent);
+    }
+    .intent .iname { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text); }
+    .intent .itag { font-size: 13.5px; color: var(--text); line-height: 1.35; }
+    .intent p { color: var(--dim); font-size: 12.5px; line-height: 1.65; }
+    .intent .imeta { margin-top: auto; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+    .session-note {
+        margin-top: 18px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; line-height: 1.9;
+        text-transform: uppercase; color: var(--faint);
+    }
+    html[data-theme="light"] .intent .iglyph { filter: brightness(0.78) saturate(1.25); }
+
     /* ---- Formulas ---- */
     .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 900px) { .formula-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -646,6 +690,7 @@
         </a>
         <nav class="topnav" aria-label="Page sections">
             <a href="#why">Why</a>
+            <a href="#sessions">Sessions</a>
             <a href="#modes">Modes</a>
             <a href="#formulas">Formulas</a>
             <a href="#export">Export</a>
@@ -671,6 +716,7 @@
                 <div class="hero-facts">
                     <span><i></i>Free · MIT</span>
                     <span><i></i>Works offline</span>
+                    <span><i></i>5 intent sessions</span>
                     <span><i></i>MP3 &amp; WAV export</span>
                     <span><i></i>Nothing to install</span>
                 </div>
@@ -880,11 +926,60 @@
         </div>
     </section>
 
+    <!-- ============ SESSIONS ============ -->
+    <section id="sessions" style="padding-top: 0;">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <p class="kicker">05 — Intent sessions</p>
+                <h2>One tap sets the mood.</h2>
+                <p class="lead">Not sure where to start? Pick an intention instead of a formula. ECHO chooses the formula, generative mode and macro balance that fit it, pins the formula in place, and — for timed sittings — fades itself out when the clock runs out.</p>
+            </div>
+            <div class="session-cards">
+                <article class="intent reveal" style="--ic:#00d9ff">
+                    <div class="iglyph" aria-hidden="true">◎</div>
+                    <div class="iname">Meditation</div>
+                    <div class="itag">Settle into stillness</div>
+                    <p>Low, slow ground tones wrapped in drifting clouds. Let thoughts pass.</p>
+                    <span class="imeta">Schumann Resonance · ∞ Ambient · open</span>
+                </article>
+                <article class="intent reveal" style="--ic:#a855f7">
+                    <div class="iglyph" aria-hidden="true">◉</div>
+                    <div class="iname">Awareness</div>
+                    <div class="itag">Presence without effort</div>
+                    <p>Clear tones spaced by the golden ratio — room to notice what is here.</p>
+                    <span class="imeta">The Present · Φ Phi · open</span>
+                </article>
+                <article class="intent reveal" style="--ic:#34d399">
+                    <div class="iglyph" aria-hidden="true">◍</div>
+                    <div class="iname">Calm Abiding</div>
+                    <div class="itag">Stability without strain</div>
+                    <p>Even, breathing pulses — attention resting on a quiet rhythm.</p>
+                    <span class="imeta">Living Water · ◴ Euclidean · open</span>
+                </article>
+                <article class="intent reveal" style="--ic:#facc15">
+                    <div class="iglyph" aria-hidden="true">◷</div>
+                    <div class="iname">Timed Session</div>
+                    <div class="itag">A beginning and an end</div>
+                    <p>A complete arc on Chronos. Pick 5–60 minutes and the engine fades itself out.</p>
+                    <span class="imeta">Chronos · Φ Phi · 5–60 min · auto-fade</span>
+                </article>
+                <article class="intent reveal" style="--ic:#ff2d87">
+                    <div class="iglyph" aria-hidden="true">⁂</div>
+                    <div class="iname">Random</div>
+                    <div class="itag">Let the manifold decide</div>
+                    <p>Rolls a fresh, coherent formula, mode and macro set every time.</p>
+                    <span class="imeta">Any formula · any mode · fresh roll</span>
+                </article>
+            </div>
+            <p class="session-note reveal">Sessions remember your last intent · keep the screen awake while active · every macro stays adjustable · press ENGAGE or Null to end at any time.</p>
+        </div>
+    </section>
+
     <!-- ============ FORMULAS ============ -->
     <section id="formulas" style="padding-top: 0;">
         <div class="wrap">
             <div class="section-head reveal">
-                <p class="kicker">05 — The formulas</p>
+                <p class="kicker">06 — The formulas</p>
                 <h2>Nine sections. Thirty ways to make air move.</h2>
                 <p class="lead">Every formula pairs a mathematical idea with a synthesis engine and a matching visualizer. You don't need to understand the equation to enjoy the output — but it's there if you want it.</p>
             </div>
@@ -933,7 +1028,7 @@
     <section id="export" style="padding-top: 0;">
         <div class="wrap split">
             <div class="reveal">
-                <p class="kicker">06 — Capture &amp; keep</p>
+                <p class="kicker">07 — Capture &amp; keep</p>
                 <h2>Listen once. <span class="grad-pink">Keep it forever.</span></h2>
                 <p class="lead" style="margin-top: 20px;">An instrument is only as useful as what it lets you take away. ECHO records its own live output, on-device, with no server in the loop.</p>
                 <div class="rec-mock" aria-hidden="true"><i></i><b>REC</b> <span style="color:#fca5a5">0:12 · stop → echo-dna-12s.mp3 downloads</span></div>
@@ -964,7 +1059,7 @@
     <section id="compare" style="padding-top: 0;">
         <div class="wrap">
             <div class="section-head reveal">
-                <p class="kicker">07 — Why not something else?</p>
+                <p class="kicker">08 — Why not something else?</p>
                 <h2>The honest comparison.</h2>
                 <p class="lead">Sample packs are heavy. AI music services are cloud-bound and subscription-fed. ECHO sits in a third spot: local synthesis that's free, offline and different every time you press play.</p>
             </div>
@@ -1031,7 +1126,7 @@
     <section id="craft" style="padding-top: 0;">
         <div class="wrap">
             <div class="section-head reveal">
-                <p class="kicker">08 — Built with care</p>
+                <p class="kicker">09 — Built with care</p>
                 <h2>Small enough to feel instant. Thoughtful enough to use every day.</h2>
             </div>
             <div class="stats-band reveal">
@@ -1082,13 +1177,17 @@
     <section id="faq" style="padding-top: 0;">
         <div class="wrap">
             <div class="section-head reveal">
-                <p class="kicker">09 — Questions</p>
+                <p class="kicker">10 — Questions</p>
                 <h2>Everything you might be wondering.</h2>
             </div>
             <div class="faq">
                 <details class="reveal" open>
                     <summary>Is ECHO really free? Can I use the recordings in my own work?</summary>
                     <div class="answer">Yes. The app, its synthesis code and visual design are released under the MIT license, and the audio it generates is yours to use — in music, videos, games, streams or anywhere else. No account, watermark or attribution required.</div>
+                </details>
+                <details class="reveal">
+                    <summary>What are intent sessions?</summary>
+                    <div class="answer">Intent sessions are one-tap presets for a mood rather than a sound. <strong>Meditation</strong>, <strong>Awareness</strong> and <strong>Calm Abiding</strong> pick a fitting formula, generative mode and macro balance and hold it steady until you stop; <strong>Timed Session</strong> adds a 5–60 minute arc that fades out on its own; <strong>Random</strong> rolls a fresh coherent combination each time. You can keep tweaking every slider while a session runs, and ECHO remembers your last intent so you can resume it in one tap.</div>
                 </details>
                 <details class="reveal">
                     <summary>What does "no samples" mean?</summary>

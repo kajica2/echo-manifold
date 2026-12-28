@@ -18,8 +18,20 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   - **@ Chaos** — fluid melodies driven by the Lorenz attractor
   - **Φ Phi** — recursive timing based on the golden ratio
   - **▦ Cellular** — evolving arpeggios using Rule 30 automata
+- **Intent sessions** — one-tap presets that pick formula, mode and macros for
+  you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
+  fading) and Random. Sessions pin the formula, keep the screen awake, and
+  remember your last intent so you can resume it.
+- **Capture & share** — record live output to MP3 (192 kbps, auto-download on
+  stop) or export 15/30/60 s WAV (16-bit stereo); save browser-local presets
+  or share exact patches with a URL.
 - **Per-frame visualizer** that maps the active formula to a Canvas 2D
   shape (black hole, DNA helix, torus, cymatics, chaos attractor, etc.)
+- **Installable PWA** — works offline with no runtime CDN; light / dark themes
+  persist and follow the system preference.
+- **Why page** — the marketing/field-guide page lives at `why.html`
+  (`/why.html` on the deployed site) with its own light/dark toggle synced to
+  the app.
 
 ## Design system
 
@@ -52,9 +64,14 @@ npm run dev      # http://localhost:5174
 ## Build for production
 
 ```bash
-npm run build    # outputs dist/
+npm run build    # outputs dist/ (HTML minified with inline CSS/JS)
 npm run preview  # http://localhost:4173
 ```
+
+The build pipeline minifies `dist/index.html` and `dist/why.html` with
+`html-minifier-terser` before the PWA service worker hashes its precache
+manifest, so shipped files stay small (~36% smaller app HTML) and offline
+caches stay consistent.
 
 ## Deploy
 

@@ -13,6 +13,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ECHO · Harmonic Manifold 5.0</title>
     <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 5 generative modes (Eno/Euclid/Chaos/Phi/Cellular). Standalone audio-reactive engine, no library required.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ECHO · Harmonic Manifold">
+    <meta property="og:title" content="ECHO · Harmonic Manifold 5.0">
+    <meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
+    <meta property="og:url" content="https://kajica2.github.io/echo-manifold/">
+    <meta property="og:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ECHO · Harmonic Manifold 5.0">
+    <meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export.">
+    <meta name="twitter:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
     <meta name="theme-color" content="#050506">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -397,6 +409,15 @@
             margin-right: 8px; vertical-align: 1px; animation: sessionPulse 2s ease-in-out infinite;
         }
         .session-status .ibtn-mini { min-width: 0; height: 26px; padding: 0 12px; }
+        .session-resume {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
+            border: 1px solid var(--hairline); background: var(--card-bg);
+            font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim);
+        }
+        .session-resume[hidden] { display: none; }
+        .session-resume b { color: var(--text); font-weight: 500; }
+        .session-resume .ibtn-mini { min-width: 0; height: 26px; padding: 0 12px; color: var(--cyan); border-color: rgba(0,217,255,0.4); }
         .session-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
         @media (min-width: 640px) { .session-grid { grid-template-columns: 1fr 1fr; } }
         #pane-sessions .sheet-p { margin-bottom: 14px; }
@@ -1236,6 +1257,10 @@
                     <div class="session-status" id="session-status" hidden>
                         <span><b id="session-status-name">Session</b> <span id="session-status-time"></span></span>
                         <button class="ibtn-mini" id="session-end-btn" type="button">End session</button>
+                    </div>
+                    <div class="session-resume" id="session-resume" hidden>
+                        <span id="session-resume-text"></span>
+                        <button class="ibtn-mini" id="session-resume-btn" type="button">Resume</button>
                     </div>
                     <div id="session-grid" class="session-grid"></div>
                 </div>
@@ -3533,6 +3558,7 @@
            (pins the formula, optionally fades out at a deadline). Manual
            controls still work while a session is running. */
         const SESSION_MINUTES_KEY = 'echo-session-minutes';
+        const SESSION_LAST_KEY = 'echo-last-intent';
         const SESSION_DURATIONS = [5, 10, 20, 30, 45, 60];
         const SESSION_FADE_MS = 8000;
 
@@ -3589,6 +3615,32 @@
         }
         function setSessionMinutes(min) {
             try { localStorage.setItem(SESSION_MINUTES_KEY, String(min)); } catch (e) {}
+        }
+        function getLastIntent() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SESSION_LAST_KEY) || 'null');
+                if (!raw || !INTENTS[raw.id]) return null;
+                const minutes = SESSION_DURATIONS.includes(Number(raw.minutes)) ? Number(raw.minutes) : null;
+                return { id: raw.id, minutes };
+            } catch (e) { return null; }
+        }
+        function saveLastIntent(intentId, minutes) {
+            try { localStorage.setItem(SESSION_LAST_KEY, JSON.stringify({ id: intentId, minutes: minutes || null, at: Date.now() })); } catch (e) {}
+        }
+
+        /* Screen Wake Lock — keep the display on while a session is running. */
+        let sessionWakeLock = null;
+        async function acquireWakeLock() {
+            if (!('wakeLock' in navigator) || sessionWakeLock) return;
+            try {
+                sessionWakeLock = await navigator.wakeLock.request('screen');
+                sessionWakeLock.addEventListener('release', () => { sessionWakeLock = null; });
+            } catch (e) { /* unsupported / permission denied — silently ignore */ }
+        }
+        function releaseWakeLock() {
+            if (!sessionWakeLock) return;
+            try { sessionWakeLock.release(); } catch (e) {}
+            sessionWakeLock = null;
         }
 
         function rollRandomRecipe() {
@@ -3703,6 +3755,19 @@
                 const badge = card.querySelector('.intent-live');
                 if (badge) badge.hidden = !isActive;
             });
+            const resume = document.getElementById('session-resume');
+            if (resume) {
+                const last = activeSession ? null : getLastIntent();
+                resume.hidden = !last;
+                if (last) {
+                    const def = INTENTS[last.id];
+                    resume.style.setProperty('--intent-color', def.color);
+                    const text = document.getElementById('session-resume-text');
+                    if (text) {
+                        text.innerHTML = `Resume last · <b>${def.glyph} ${def.label}</b>` + (def.timed && last.minutes ? ` · <b>${last.minutes} min</b>` : '');
+                    }
+                }
+            }
         }
 
         function renderSessionPane() {
@@ -3763,6 +3828,7 @@
 
         function endSessionState() {
             activeSession = null;
+            releaseWakeLock();
             updateSessionChrome();
         }
 
@@ -3805,7 +3871,22 @@
                 }
             }
         }
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) sessionGuard(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            sessionGuard();
+            if (activeSession && state.isPlaying) acquireWakeLock();
+        });
+
+        (function wireSessionResume() {
+            const btn = document.getElementById('session-resume-btn');
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const last = getLastIntent();
+                if (!last) return;
+                const def = INTENTS[last.id];
+                startSession(last.id, def && def.timed ? { minutes: last.minutes || getSessionMinutes() } : undefined);
+            });
+        })();
 
         async function startSession(intentId, opts) {
             const def = INTENTS[intentId];
@@ -3849,6 +3930,8 @@
 
             await activate(formula);
             restoreMasterGain();
+            saveLastIntent(intentId, minutes);
+            acquireWakeLock();
 
             closeModal();
             renderSessionPane();

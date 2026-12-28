@@ -8,4 +8,5 @@ dist-dev/
 npm-debug.log*
 .env
 .env.local
+preview-probe.mjs
 .vercel
