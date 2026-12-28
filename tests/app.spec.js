@@ -328,6 +328,68 @@ test('base frequency: 3-digit entry retunes engine, updates status and persists'
   await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(216 * (440 / 432) * Math.pow(2, 1 / 12), 0);
 });
 
+test('tuning tab: welcome hint, harmonic presets and typed base stay in sync with header', async ({ page }) => {
+  await page.goto('/echo-manifold/');
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await expect(page.locator('#intro-base-hint')).toBeVisible();
+  await expect(page.locator('#intro-base-hint')).toContainText('432 Hz');
+  await expect(page.locator('#intro-base-hint')).toContainText('? → Tuning');
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying), { timeout: 10000 }).toBe(true);
+
+  await page.click('#info-btn');
+  await page.click('#tab-tuning');
+  await expect(page.locator('#pane-tuning')).toBeVisible();
+  await expect(page.locator('#tuning-base-input')).toHaveValue('432');
+  await expect(page.locator('#tuning-readout')).toContainText('Natural · Earth');
+  await expect(page.locator('#tuning-readout')).toContainText('1.000×');
+  await expect(page.locator('#tuning-base-presets .tuning-preset')).toHaveCount(12);
+  await expect(page.locator('.tuning-preset[data-base-preset="432"]')).toHaveAttribute('aria-checked', 'true');
+
+  // Select 528 Hz from the preset pills.
+  await page.click('.tuning-preset[data-base-preset="528"]');
+  await expect.poll(() => page.evaluate(() => state.baseFreq)).toBe(528);
+  await expect(page.locator('#tuning-base-input')).toHaveValue('528');
+  await expect(page.locator('#base-freq-input')).toHaveValue('528');
+  await expect(page.locator('#status-tag-text')).toHaveText('528HZ ALIGNED');
+  await expect(page.locator('#tuning-readout')).toContainText('Transformation');
+  await expect(page.locator('#tuning-readout')).toContainText('1.222×');
+  await expect(page.locator('.tuning-preset[data-base-preset="528"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.tuning-preset[data-base-preset="432"]')).toHaveAttribute('aria-checked', 'false');
+
+  // Semitone transpose is mirrored between the Tuning tab and header cluster.
+  await page.click('#tuning-tune-up');
+  await expect(page.locator('#tuning-tune-display')).toHaveText('+1');
+  await expect(page.locator('#tune-display')).toHaveText('+1');
+  const freqOf = () => page.evaluate(() => audio.layers.A.tuners[0].node.frequency.value);
+  await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(216 * (528 / 432) * Math.pow(2, 1 / 12), 0);
+
+  // Type a custom 3-digit harmonic base in the Tuning tab.
+  await page.fill('#tuning-base-input', '433');
+  await expect.poll(() => page.evaluate(() => state.baseFreq)).toBe(433);
+  await expect(page.locator('#base-freq-input')).toHaveValue('433');
+  await expect(page.locator('#status-tag-text')).toHaveText('433HZ ALIGNED');
+  await expect(page.locator('#tuning-readout')).toContainText('Custom');
+  await expect(page.locator('.tuning-preset[data-base-preset="528"]')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#tuning-base-input')).not.toHaveClass(/invalid/);
+
+  // Typing a non-preset value works; invalid values revert.
+  await page.fill('#tuning-base-input', '99');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tuning-base-input')).toHaveValue('433');
+  expect(await page.evaluate(() => state.baseFreq)).toBe(433);
+
+  // Persisted state updates the welcome-screen hint on reload.
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(450);
+  await page.reload();
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await expect(page.locator('#intro-base-hint')).toContainText('433 Hz');
+  await expect(page.locator('#intro-base-hint')).toContainText('? → Tuning');
+  await expect(page.locator('#base-freq-input')).toHaveValue('433');
+  await expect(page.locator('#status-tag-text')).toHaveText('433HZ ALIGNED');
+});
+
 test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
   await enterApp(page);
   const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
@@ -421,6 +483,60 @@ test('DDSP: bridge health, model/slider persistence, capture + auto-download, of
   await expect(page.locator('#ddsp-help')).toBeVisible();
   await expect(page.locator('#ddsp-cmd-text')).toHaveText('python3 scripts/ddsp_bridge.py');
   await expect(page.locator('#ddsp-render-btn')).toBeDisabled();
+});
+
+test('DDSP: auto-rechecks bridge when offline, heartbeats while online, pauses when pane closes', async ({ page }) => {
+  await enterApp(page);
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Expose-Headers': 'X-ECHO-DDSP-Engine, X-ECHO-DDSP-Kind, X-ECHO-DDSP-Model, X-ECHO-DDSP-Duration, X-ECHO-DDSP-Elapsed, X-ECHO-DDSP-Peak, X-ECHO-DDSP-Silent',
+  };
+  let online = false;
+  let healthHits = 0;
+  await page.route('http://127.0.0.1:8721/**', async (route) => {
+    const req = route.request();
+    if (req.url().endsWith('/health')) {
+      healthHits++;
+      if (!online) { await route.abort('connectionrefused'); return; }
+      await route.fulfill({
+        status: 200, contentType: 'application/json', headers: cors,
+        body: JSON.stringify({
+          ok: true,
+          plugin: { installed: true, name: 'DDSP Effect', version: '1.1.0' },
+          models: [{ name: 'Flute', timestamp: '2022-05-09T16:07:00.615584', source: 'embedded' }],
+          engines: [{ name: 'DDSP Effect', manufacturer: 'Magenta', version: '1.1.0', kind: 'effect', ddsp: true }],
+        }),
+      });
+    } else {
+      await route.fulfill({ status: 404, headers: cors, body: '{}' });
+    }
+  });
+
+  await page.click('#info-btn');
+  await page.click('#tab-ddsp');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge offline');
+  await expect(page.locator('#ddsp-help')).toBeVisible();
+  await expect(page.locator('#ddsp-render-btn')).toBeDisabled();
+
+  // Bridge comes online later — no Recheck click needed.
+  online = true;
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online', { timeout: 6000 });
+  await expect(page.locator('#ddsp-help')).toBeHidden();
+  await expect(page.locator('#ddsp-render-btn')).toBeEnabled();
+
+  // Online heartbeat notices the bridge going away.
+  online = false;
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge offline', { timeout: 13000 });
+  await expect(page.locator('#ddsp-render-btn')).toBeDisabled();
+
+  // Leaving the DDSP tab pauses polling; returning checks immediately.
+  await page.click('#tab-about');
+  healthHits = 0;
+  online = true;
+  await page.waitForTimeout(3200);
+  expect(healthHits).toBe(0);
+  await page.click('#tab-ddsp');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online', { timeout: 3000 });
 });
 
 test('DDSP: auto-detects instruments, user models and renders instruments without capture', async ({ page }, testInfo) => {

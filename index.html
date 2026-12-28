@@ -1008,6 +1008,8 @@
         .enter-ico svg { width: 16px; height: 16px; color: var(--text); }
         .enter-label { margin-top: 14px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--text-dim); animation: pulse 2.8s ease-in-out infinite; }
         .intro-note { position: relative; z-index: 2; margin-top: 12px; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-faint); }
+        .intro-base-hint { position: relative; z-index: 2; margin-top: 8px; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); }
+        .intro-base-hint b { color: var(--cyan); font-weight: 500; }
 
         /* ---- Info modal (bottom sheet mobile / centered desktop) ---- */
         #info-modal { position: fixed; inset: 0; z-index: 3000; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; transition: opacity 0.45s var(--ease-out), visibility 0.45s; opacity: 1; visibility: visible; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
@@ -1209,6 +1211,22 @@
         .ddsp-detected-item.is-ddsp em { color: #4ade80; }
         .ddsp-detected-item.is-ghost { opacity: 0.7; }
 
+        /* ---- Tuning tab ---- */
+        .tuning-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 16px; margin: 16px 0 4px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--card-bg); }
+        .tuning-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-faint); }
+        .tuning-input-wrap { display: flex; align-items: baseline; gap: 6px; }
+        .tuning-input { width: 116px; padding: 6px 8px; text-align: center; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.08em; color: var(--cyan); background: var(--tune-val-bg); border: 1px solid var(--hairline-soft); border-radius: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s, color 0.2s; }
+        .tuning-input:hover { border-color: var(--ctl-border-hover); }
+        .tuning-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 22%, transparent); }
+        .tuning-input.invalid { border-color: #f87171; color: #f87171; }
+        .tuning-unit { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; color: var(--text-faint); }
+        .tuning-readout { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); text-align: center; min-height: 12px; }
+        .tuning-presets { margin: 10px 0 18px; }
+        .tuning-preset { padding: 8px 13px; font-size: 9px; }
+        .tuning-tune-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+        .tuning-tune-row .tune-btn { width: 34px; height: 34px; }
+        .tuning-tune-hint { font-size: 10px; line-height: 1.6; color: var(--text-faint); flex: 1; min-width: 160px; }
+
         /* ---- Toast ---- */
         .toast {
             position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
@@ -1352,6 +1370,10 @@
                             <span class="kbd">[ SPACE ]</span>
                             <span class="key-label">Engage / Null</span>
                         </div>
+                        <div class="key-row">
+                            <span class="kbd">[ ? ]</span>
+                            <span class="key-label">Field Guide · Tuning tab</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1367,6 +1389,7 @@
                 <div class="enter-label">Initialize System</div>
             </div>
             <div class="intro-note">Headphones Highly Recommended</div>
+            <div class="intro-base-hint" id="intro-base-hint">Harmonic base <b>432 Hz</b> · change in <b>? → Tuning</b></div>
         </div>
     </div>
 
@@ -1386,6 +1409,7 @@
                 <button class="sheet-tab" role="tab" data-tab="presets" id="tab-presets" aria-selected="false" aria-controls="pane-presets" tabindex="-1">Presets</button>
                 <button class="sheet-tab" role="tab" data-tab="export" id="tab-export" aria-selected="false" aria-controls="pane-export" tabindex="-1">Export</button>
                 <button class="sheet-tab" role="tab" data-tab="ddsp" id="tab-ddsp" aria-selected="false" aria-controls="pane-ddsp" tabindex="-1">DDSP</button>
+                <button class="sheet-tab" role="tab" data-tab="tuning" id="tab-tuning" aria-selected="false" aria-controls="pane-tuning" tabindex="-1">Tuning</button>
             </div>
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
@@ -1464,7 +1488,7 @@
                         <button id="ddsp-recheck" class="ibtn-mini" type="button">Recheck</button>
                     </div>
                     <div class="ddsp-help" id="ddsp-help" hidden>
-                        <p class="sheet-p" style="margin-bottom:10px;">Start the local bridge in a terminal, then press Recheck:</p>
+                        <p class="sheet-p" style="margin-bottom:10px;">Start the local bridge in a terminal — this panel retries automatically, or press Recheck:</p>
                         <div class="ddsp-cmd">
                             <code id="ddsp-cmd-text">python3 scripts/ddsp_bridge.py</code>
                             <button id="ddsp-copy-cmd" class="ibtn-mini" type="button">Copy</button>
@@ -1503,6 +1527,27 @@
                             <div class="ddsp-detected-wrap" id="ddsp-detected-list"></div>
                         </details>
                     </div>
+                </div>
+                <div class="sheet-pane" id="pane-tuning" data-pane="tuning" role="tabpanel" aria-labelledby="tab-tuning" hidden>
+                    <p class="sheet-p">Set the <strong>harmonic base</strong> — the reference frequency every formula and generative mode scales from. The default is <strong>432 Hz</strong>; type any 3-digit value (100–999 Hz) or pick a harmonic preset, and semitone Tune transposes on top.</p>
+                    <div class="tuning-card">
+                        <label class="tuning-label" for="tuning-base-input">Harmonic base</label>
+                        <div class="tuning-input-wrap">
+                            <input id="tuning-base-input" class="tuning-input" type="text" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" value="432" autocomplete="off" spellcheck="false" aria-label="Harmonic base frequency in hertz, 3 digits">
+                            <span class="tuning-unit" aria-hidden="true">Hz</span>
+                        </div>
+                        <div class="tuning-readout" id="tuning-readout">432 Hz · 1.000× reference</div>
+                    </div>
+                    <div class="preset-section-head" style="margin-top: 20px;">Select a harmonic base</div>
+                    <div class="export-pills tuning-presets" id="tuning-base-presets" role="radiogroup" aria-label="Harmonic base presets"></div>
+                    <div class="preset-section-head" style="margin-top: 18px;">Semitone transpose</div>
+                    <div class="tuning-tune-row">
+                        <button id="tuning-tune-down" class="tune-btn" type="button" aria-label="Tune down one semitone">−</button>
+                        <span id="tuning-tune-display" class="tune-val">0</span>
+                        <button id="tuning-tune-up" class="tune-btn" type="button" aria-label="Tune up one semitone">+</button>
+                        <span class="tuning-tune-hint">Shifts everything in semitones without changing the harmonic base.</span>
+                    </div>
+                    <p class="ddsp-note">The same harmonic base lives in the Tune cluster in the header (desktop) or Studio dock (mobile). Every formula scales by base ÷ 432, and the status pill reads e.g. “528HZ ALIGNED”. Your setting is saved with presets and shared links.</p>
                 </div>
             </div>
         </div>
@@ -3284,28 +3329,54 @@
         }
         bindVol(['master-vol', 'master-vol-m']);
 
-        const tuneDisplay = document.getElementById('tune-display');
-        document.getElementById('tune-up').onclick = () => {
-            state.tuning += 1;
-            tuneDisplay.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
-            audio.sync();
-            saveState();
-        };
-        document.getElementById('tune-down').onclick = () => {
-            state.tuning -= 1;
-            tuneDisplay.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
-            audio.sync();
-            saveState();
-        };
+        const TUNING_PRESETS = [
+            { hz: 432, label: 'Natural · Earth' },
+            { hz: 440, label: 'Concert standard' },
+            { hz: 528, label: 'Transformation' },
+            { hz: 639, label: 'Connection' },
+            { hz: 741, label: 'Expression' },
+            { hz: 852, label: 'Intuition' },
+            { hz: 963, label: 'Unity' },
+            { hz: 396, label: 'Liberation' },
+            { hz: 417, label: 'Change' },
+            { hz: 285, label: 'Vitality' },
+            { hz: 174, label: 'Foundation' },
+            { hz: 369, label: 'Tesla 3-6-9' }
+        ];
 
-        /* ---- Base frequency (3-digit Hz reference, 100–999) ---- */
-        (function wireBaseFreq() {
-            const input = document.getElementById('base-freq-input');
+        function syncTuneOffsetUi() {
+            const text = (state.tuning > 0 ? '+' : '') + state.tuning;
+            ['tune-display', 'tuning-tune-display'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            });
+            ['tune-up', 'tuning-tune-up'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('aria-label', `Tune up (${state.tuning} semitones)`);
+            });
+            ['tune-down', 'tuning-tune-down'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('aria-label', `Tune down (${state.tuning} semitones)`);
+            });
+        }
+
+        function changeTuning(delta) {
+            state.tuning += delta;
+            syncTuneOffsetUi();
+            if (audio.init) audio.sync();
+            saveState();
+        }
+
+        document.getElementById('tune-up').onclick = () => changeTuning(1);
+        document.getElementById('tune-down').onclick = () => changeTuning(-1);
+
+        /* ---- Harmonic base (3-digit Hz reference, 100–999) ---- */
+        function wireBaseFreqInput(input) {
             if (!input) return;
             const revert = (showWarning) => {
                 input.value = String(state.baseFreq);
                 input.classList.remove('invalid');
-                if (showWarning) showToast('Enter a 3-digit base frequency (100–999 Hz)');
+                if (showWarning) showToast('Enter a 3-digit harmonic base (100–999 Hz)');
             };
             const commit = () => {
                 const digits = input.value.replace(/\D/g, '').slice(0, 3);
@@ -3349,6 +3420,37 @@
             });
             input.addEventListener('focus', () => input.select());
             input.value = String(state.baseFreq);
+        }
+
+        (function wireTuning() {
+            const presetsWrap = document.getElementById('tuning-base-presets');
+            if (presetsWrap) {
+                TUNING_PRESETS.forEach(preset => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'export-pill tuning-preset';
+                    btn.setAttribute('role', 'radio');
+                    btn.dataset.basePreset = String(preset.hz);
+                    btn.textContent = `${preset.hz} Hz`;
+                    btn.title = `${preset.hz} Hz — ${preset.label}`;
+                    btn.setAttribute('aria-label', `${preset.hz} hertz — ${preset.label}`);
+                    btn.setAttribute('aria-checked', String(preset.hz === state.baseFreq));
+                    presetsWrap.appendChild(btn);
+                });
+                presetsWrap.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.tuning-preset');
+                    if (!btn) return;
+                    setBaseFreq(Number(btn.dataset.basePreset));
+                });
+            }
+            wireBaseFreqInput(document.getElementById('base-freq-input'));
+            wireBaseFreqInput(document.getElementById('tuning-base-input'));
+            const tUp = document.getElementById('tuning-tune-up');
+            const tDown = document.getElementById('tuning-tune-down');
+            if (tUp) tUp.addEventListener('click', () => changeTuning(1));
+            if (tDown) tDown.addEventListener('click', () => changeTuning(-1));
+            syncBaseFreqUi();
+            syncTuneOffsetUi();
         })();
 
         /* ---- Responsive relocation: tune lives in the island on md+, in the studio dock below ---- */
@@ -3862,6 +3964,8 @@
                 if (name === 'presets') renderPresetPane();
                 if (name === 'sessions') renderSessionPane();
                 if (name === 'ddsp') refreshDdspHealth();
+                else stopDdspPolling();
+                if (name === 'tuning') { syncBaseFreqUi(); syncTuneOffsetUi(); }
             }
             window.activateSheetTab = activateTab;
             // Reset to About when the info button opens the sheet
@@ -4437,6 +4541,28 @@
         let ddspBusy = false;
         let ddspHealthSeq = 0;
         let ddspRenderTimer = null;
+        let ddspPollTimer = null;
+        const DDSP_OFFLINE_RETRY_MS = 2500;
+        const DDSP_ONLINE_HEARTBEAT_MS = 8000;
+
+        function isDdspPaneOpen() {
+            const modalEl = document.getElementById('info-modal');
+            const pane = document.getElementById('pane-ddsp');
+            return !!(modalEl && !modalEl.classList.contains('modal-closed') && pane && !pane.hidden);
+        }
+        function stopDdspPolling() {
+            if (ddspPollTimer !== null) { clearTimeout(ddspPollTimer); ddspPollTimer = null; }
+        }
+        function scheduleDdspPoll() {
+            stopDdspPolling();
+            if (!isDdspPaneOpen() || document.hidden) return;
+            const delay = ddspBridge.state === 'online' ? DDSP_ONLINE_HEARTBEAT_MS : DDSP_OFFLINE_RETRY_MS;
+            ddspPollTimer = setTimeout(() => {
+                ddspPollTimer = null;
+                if (!isDdspPaneOpen() || document.hidden) return;
+                refreshDdspHealth({ quiet: true });
+            }, delay);
+        }
 
         function saveDdspSettings() {
             try { localStorage.setItem(DDSP_SETTINGS_KEY, JSON.stringify(ddspSettings)); } catch (e) {}
@@ -4734,10 +4860,13 @@
             bar.style.width = Math.max(0, Math.min(100, pct * 100)) + '%';
         }
 
-        async function refreshDdspHealth() {
+        async function refreshDdspHealth(opts) {
+            const quiet = !!(opts && opts.quiet);
             const seq = ++ddspHealthSeq;
-            ddspBridge = { ...ddspBridge, state: 'checking', error: '' };
-            updateDdspBridgeUi();
+            if (!quiet) {
+                ddspBridge = { ...ddspBridge, state: 'checking', error: '' };
+                updateDdspBridgeUi();
+            }
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 3000);
             try {
@@ -4804,7 +4933,9 @@
                 updateDdspBridgeUi();
             } catch (e) {
                 if (seq !== ddspHealthSeq) return;
+                const wasOffline = ddspBridge.state === 'offline';
                 ddspBridge = { ...ddspBridge, state: 'offline', plugin: null, error: '' };
+                if (wasOffline && quiet) return;
                 renderDdspEngines();
                 renderDdspModels();
                 renderDdspDetected();
@@ -4812,6 +4943,7 @@
                 updateDdspBridgeUi();
             } finally {
                 clearTimeout(timer);
+                if (seq === ddspHealthSeq) scheduleDdspPoll();
             }
         }
 
@@ -5056,6 +5188,11 @@
             }
             const openLink = document.getElementById('ddsp-open-link');
             if (openLink) openLink.addEventListener('click', () => { if (window.activateSheetTab) window.activateSheetTab('ddsp'); });
+            window.addEventListener('focus', () => {
+                if (isDdspPaneOpen() && !document.hidden && ddspBridge.state !== 'online') {
+                    refreshDdspHealth({ quiet: true });
+                }
+            });
             renderDdspControls();
             updateDdspBridgeUi();
         })();
@@ -5214,28 +5351,34 @@
 
         function syncBaseFreqUi() {
             const hz = Math.round(Number.isFinite(state.baseFreq) ? state.baseFreq : 432);
-            const input = document.getElementById('base-freq-input');
-            if (input && document.activeElement !== input) input.value = String(hz);
-            if (input) input.classList.remove('invalid');
+            ['base-freq-input', 'tuning-base-input'].forEach(id => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                if (document.activeElement !== input) input.value = String(hz);
+                input.classList.remove('invalid');
+            });
             const tagText = document.getElementById('status-tag-text');
             if (tagText) tagText.textContent = `${hz}HZ ALIGNED`;
             const tagWrap = document.getElementById('status-tag');
-            if (tagWrap) tagWrap.title = `Base frequency: ${hz} Hz`;
+            if (tagWrap) tagWrap.title = `Harmonic base: ${hz} Hz`;
+            const hint = document.getElementById('intro-base-hint');
+            if (hint) hint.innerHTML = `Harmonic base <b>${hz} Hz</b> · change in <b>? → Tuning</b>`;
+            const preset = TUNING_PRESETS.find(p => p.hz === hz);
+            const readout = document.getElementById('tuning-readout');
+            if (readout) readout.textContent = `${hz} Hz · ${preset ? preset.label : 'Custom'} · ${(hz / 432).toFixed(3)}× reference`;
+            document.querySelectorAll('.tuning-preset').forEach(btn => {
+                btn.setAttribute('aria-checked', String(Number(btn.dataset.basePreset) === hz));
+            });
         }
 
         function setBaseFreq(hz, opts) {
             const n = Math.round(Number(hz));
             if (!Number.isFinite(n) || n < 100 || n > 999) return false;
             state.baseFreq = n;
-            const input = document.getElementById('base-freq-input');
-            if (input) { input.value = String(n); input.classList.remove('invalid'); }
-            const tagText = document.getElementById('status-tag-text');
-            if (tagText) tagText.textContent = `${n}HZ ALIGNED`;
-            const tagWrap = document.getElementById('status-tag');
-            if (tagWrap) tagWrap.title = `Base frequency: ${n} Hz`;
+            syncBaseFreqUi();
             if (typeof audio !== 'undefined' && audio && audio.init) audio.sync();
             saveState();
-            if (!opts || !opts.silent) announce(`Base frequency ${n} hertz`);
+            if (!opts || !opts.silent) announce(`Harmonic base ${n} hertz`);
             return true;
         }
 
@@ -5252,8 +5395,7 @@
             const volPct = Math.round(state.volume * 100) + '%';
             const volH = document.getElementById('vol-label'); if (volH) volH.textContent = volPct;
             const volM = document.getElementById('vol-label-m'); if (volM) volM.textContent = volPct;
-            const tuneDisp = document.getElementById('tune-display');
-            if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
+            syncTuneOffsetUi();
             syncBaseFreqUi();
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
         }
@@ -5465,9 +5607,11 @@
         }
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                stopDdspPolling();
                 if (drawRaf !== null) { cancelAnimationFrame(drawRaf); drawRaf = null; }
                 return;
             }
+            if (isDdspPaneOpen()) refreshDdspHealth({ quiet: true });
             sessionGuard();
             if (activeSession && state.isPlaying) acquireWakeLock();
             if (modal.classList.contains('modal-closed')) scheduleDraw();
@@ -5568,6 +5712,7 @@
         infoBtn.onclick = () => openModal('about');
         if (sessionBtn) sessionBtn.onclick = () => openModal('sessions');
         const closeModal = () => {
+            stopDdspPolling();
             modal.classList.add('modal-closed');
             const target = (lastFocus && lastFocus.isConnected && lastFocus !== document.body) ? lastFocus
                 : (modalOpener && modalOpener.isConnected && modalOpener !== document.body ? modalOpener : infoBtn);
@@ -5701,8 +5846,7 @@
             const volH = document.getElementById('vol-label'); if (volH) volH.textContent = volPct;
             const volM = document.getElementById('vol-label-m'); if (volM) volM.textContent = volPct;
 
-            const tuneDisp = document.getElementById('tune-display');
-            if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
+            syncTuneOffsetUi();
             syncBaseFreqUi();
 
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();

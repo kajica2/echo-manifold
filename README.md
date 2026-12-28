@@ -62,10 +62,15 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   The **DDSP** tab captures a short WAV for DDSP Effect (no capture needed
   for instruments), renders through the loopback bridge, and auto-downloads
   the 44.1 kHz 16-bit stereo WAV.
-- **Base frequency tuning** — enter a 3-digit reference in the header/dock
-  Tune cluster (100–999 Hz, default 432); every formula and generative mode
-  scales by `base / 432`, semitone Tune transposes on top, the status pill
-  updates (`528HZ ALIGNED`), and the setting persists with sessions/presets/URLs.
+- **Harmonic base tuning** — set the reference frequency (100–999 Hz, default
+  432) by typing a 3-digit number or selecting a preset in the field guide's
+  **Tuning** tab (432 Natural · Earth, 440 Concert, 528 Transformation, 639
+  Connection, 741 Expression, 852 Intuition, 963 Unity, 396 Liberation, 417
+  Change, 285 Vitality, 174 Foundation, 369 Tesla 3-6-9). The same value is
+  editable in the header/dock Tune cluster, and the welcome screen points to
+  `? → Tuning`. Every formula and generator scales by `base / 432`, semitone
+  Tune transposes on top, the status pill updates (`528HZ ALIGNED`), and the
+  setting persists with sessions/presets/URLs.
 - **Per-frame visualizer** that maps the active formula to a Canvas 2D
   shape (black hole, DNA helix, torus, cymatics, chaos attractor, etc.)
 - **Installable PWA** — works offline with no runtime CDN; light / dark themes
@@ -124,7 +129,7 @@ Playwright covers boot/crossfade/stop, mode picker + Turing/Markov/Perlin Drift
 persistence, restored-formula resume + `?intent=` deep links, worker MP3
 recording + fallback, DDSP bridge health/model persistence/capture + download
 and offline state, auto-detected instrument engines + user models + instrument
-rendering without capture (with a mocked local bridge), creative-flow session
+rendering without capture, offline auto-recheck/heartbeat (with a mocked local bridge), creative-flow session
 modes, theme sync between app and
 `why.html`, keyboard shortcuts, responsive overflow at 320–1440 px and PWA
 precache contents. CI runs the suite before the Pages deploy.
@@ -195,7 +200,11 @@ How it works:
   `localStorage` (`echo-ddsp-settings`), shows a **Bridge offline** state with
   the setup command when the bridge is not running, and lets you override the
   bridge URL with `localStorage['echo-ddsp-bridge-url']` or
-  `window.ECHO_DDSP_BRIDGE`.
+  `window.ECHO_DDSP_BRIDGE`. While the DDSP pane is open it keeps checking the
+  bridge automatically — every 2.5 s when offline (so it reconnects as soon as
+  the helper starts) and an 8 s heartbeat while online — and also rechecks on
+  window focus/visibility. Polling pauses when you leave the pane or hide the
+  tab.
 
 ## Controls
 
@@ -204,7 +213,7 @@ How it works:
 | `←` / `→` | Previous / next formula |
 | `↑` / `↓` | Global tune (semitones) |
 | `Space` / `Enter` | Engage / Null |
-| **Base Hz** | Enter any 3-digit reference (100–999 Hz); all formula frequencies scale by base/432 (default 432), semitone Tune stacks on top |
+| **Base Hz** | Type or select in **? → Tuning** (or the Tune cluster): any 3-digit reference (100–999 Hz); all formula frequencies scale by base/432 (default 432), semitone Tune stacks on top |
 
 | Slider | Effect |
 |---|---|
