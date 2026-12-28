@@ -1,5 +1,39 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import fs from 'node:fs';
+import path from 'node:path';
+import { minify } from 'html-minifier-terser';
+
+const HTML_MINIFY_OPTIONS = {
+  collapseWhitespace: true,
+  conservativeCollapse: true,
+  removeComments: true,
+  minifyCSS: true,
+  minifyJS: { format: { comments: false } },
+  removeRedundantAttributes: true,
+  useShortDoctype: true,
+  keepClosingSlash: true,
+};
+
+// Minifies the emitted HTML (inline CSS + JS included) in place. Runs BEFORE
+// the PWA plugin's closeBundle so the service-worker precache revisions are
+// hashed from the final minified files.
+function minifyHtmlPlugin() {
+  return {
+    name: 'echo-minify-html',
+    apply: 'build',
+    async closeBundle() {
+      const outDir = path.resolve(process.cwd(), 'dist');
+      for (const file of ['index.html', 'why.html']) {
+        const p = path.join(outDir, file);
+        if (!fs.existsSync(p)) continue;
+        const src = fs.readFileSync(p, 'utf8');
+        const out = await minify(src, HTML_MINIFY_OPTIONS);
+        fs.writeFileSync(p, out);
+      }
+    },
+  };
+}
 
 export default defineConfig({
   base: '/echo-manifold/',
@@ -14,6 +48,7 @@ export default defineConfig({
     port: 4173,
   },
   plugins: [
+    minifyHtmlPlugin(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // we handle SW registration ourselves so we can show the update toast
@@ -40,6 +75,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globIgnores: ['marketing/**'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/echo-manifold/index.html',
         navigateFallbackDenylist: [/^\/api/],

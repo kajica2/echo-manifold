@@ -298,6 +298,19 @@
             -webkit-backdrop-filter: blur(22px) saturate(150%);
         }
         @media (min-width: 768px) { .island-cta { width: auto; margin-left: 0; } }
+        /* Keep the island on one row on laptop widths now that Sessions lives in it */
+        @media (min-width: 768px) and (max-width: 1439px) {
+            #status-tag { display: none !important; }
+            .island { gap: 8px; }
+            .island-row .gap-4 { gap: 11px !important; }
+            .island-row .gap-4 input[type="range"] { width: 44px !important; }
+            .island-row .gap-4 .lbl { letter-spacing: 0.12em; }
+        }
+        /* Below ~1240px the full header no longer fits with sliders inline; the
+           island would overflow the viewport. Hide them until there's room. */
+        @media (min-width: 768px) and (max-width: 1239px) {
+            .island-row .macro-inline { display: none !important; }
+        }
 
         .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .brand-echo {
@@ -355,6 +368,116 @@
         .rec-btn.recording .rec-time { display: inline; }
         .rec-btn:disabled { opacity: 0.5; cursor: wait; }
         @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+        /* ---- Intent sessions ---- */
+        .session-btn.is-live {
+            color: var(--intent-color, var(--cyan));
+            border-color: color-mix(in srgb, var(--intent-color, var(--cyan)) 55%, transparent);
+            background: color-mix(in srgb, var(--intent-color, var(--cyan)) 12%, transparent);
+            box-shadow: 0 0 18px color-mix(in srgb, var(--intent-color, var(--cyan)) 22%, transparent);
+        }
+        .session-btn.is-live svg,
+        .session-btn.is-live .session-btn-glyph { animation: sessionPulse 2.4s ease-in-out infinite; }
+        .session-btn-glyph { font-size: 15px; line-height: 1; color: var(--intent-color, var(--cyan)); }
+        @keyframes sessionPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+        /* ---- Sessions pane ---- */
+        .session-status {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 11px 14px; border-radius: 14px; margin-bottom: 16px;
+            border: 1px solid color-mix(in srgb, var(--intent-color, var(--cyan)) 40%, transparent);
+            background: color-mix(in srgb, var(--intent-color, var(--cyan)) 8%, var(--card-bg));
+            font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim);
+        }
+        .session-status[hidden] { display: none; }
+        .session-status b { color: var(--text); font-weight: 500; }
+        #session-status-name::before {
+            content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+            background: var(--intent-color, var(--cyan)); box-shadow: 0 0 10px var(--intent-color, var(--cyan));
+            margin-right: 8px; vertical-align: 1px; animation: sessionPulse 2s ease-in-out infinite;
+        }
+        .session-status .ibtn-mini { min-width: 0; height: 26px; padding: 0 12px; }
+        .session-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 640px) { .session-grid { grid-template-columns: 1fr 1fr; } }
+        #pane-sessions .sheet-p { margin-bottom: 14px; }
+        .intent-card {
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+            padding: 18px; border-radius: 18px;
+            border: 1px solid var(--card-border); background: var(--card-bg);
+            transition: border-color 0.25s var(--ease-out), transform 0.4s var(--ease-spring), box-shadow 0.3s;
+        }
+        .intent-card--random { grid-column: 1 / -1; }
+        @media (max-width: 639px) { .intent-card--random { grid-column: auto; } }
+        .intent-card:hover {
+            border-color: color-mix(in srgb, var(--i-color, var(--cyan)) 50%, transparent);
+            transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+        }
+        .intent-card.is-active {
+            border-color: color-mix(in srgb, var(--i-color, var(--cyan)) 65%, transparent);
+            background: color-mix(in srgb, var(--i-color, var(--cyan)) 9%, var(--card-bg));
+        }
+        .intent-card::after {
+            content: ""; position: absolute; right: -34px; top: -34px; width: 130px; height: 130px; border-radius: 50%;
+            background: radial-gradient(circle, color-mix(in srgb, var(--i-color, var(--cyan)) 30%, transparent), transparent 70%);
+            pointer-events: none;
+        }
+        .intent-hit {
+            all: unset; box-sizing: border-box; display: flex; flex-direction: column; flex: 1; width: 100%;
+            cursor: pointer; text-align: left; position: relative; z-index: 1;
+        }
+        .intent-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 10px; }
+        .intent-live {
+            position: absolute; top: 16px; right: 16px; z-index: 2;
+            font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--i-color, var(--cyan)); border: 1px solid color-mix(in srgb, var(--i-color, var(--cyan)) 50%, transparent);
+            border-radius: 999px; padding: 3px 7px; background: var(--core-bg);
+        }
+        .intent-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+        .intent-glyph {
+            width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 11px; font-size: 16px;
+            color: var(--i-color, var(--cyan));
+            border: 1px solid color-mix(in srgb, var(--i-color, var(--cyan)) 35%, transparent);
+            background: color-mix(in srgb, var(--i-color, var(--cyan)) 10%, transparent);
+        }
+        .intent-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text); }
+        .intent-arrow {
+            margin-left: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1;
+            color: var(--i-color, var(--cyan)); opacity: 0.65;
+            transition: transform 0.35s var(--ease-spring), opacity 0.25s var(--ease-out);
+        }
+        .intent-card:hover .intent-arrow { transform: translateX(4px); opacity: 1; }
+        .intent-card.is-active .intent-arrow { opacity: 0; }
+        .intent-arrow svg { display: block; width: 14px; height: 14px; stroke-width: 1.5; }
+        .intent-tag { font-size: 12.5px; color: var(--text-dim); margin: 0 0 5px; font-weight: 400; }
+        .intent-desc { font-size: 11px; line-height: 1.7; color: var(--text-faint); margin: 0; }
+        .intent-meta {
+            margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;
+            font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint);
+        }
+        .intent-meta span { border: 1px solid var(--hairline-soft); border-radius: 999px; padding: 3px 8px; }
+        .intent-durations {
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding-top: 12px;
+            border-top: 1px solid var(--hairline-soft); position: relative; z-index: 1;
+        }
+        .intent-durations::before {
+            content: "Length"; grid-column: 1 / -1;
+            font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.2em;
+            text-transform: uppercase; color: var(--text-faint); margin-bottom: 2px;
+        }
+        .intent-dur {
+            font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; text-align: center;
+            padding: 6px 2px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+            border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text-dim);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.3s var(--ease-spring);
+        }
+        .intent-dur:hover { color: var(--text); border-color: var(--ctl-border-hover); transform: translateY(-1px); }
+        .intent-dur:active { transform: scale(0.95); }
+        .intent-dur[aria-pressed="true"] {
+            color: var(--i-color, var(--cyan));
+            border-color: color-mix(in srgb, var(--i-color, var(--cyan)) 55%, transparent);
+            background: color-mix(in srgb, var(--i-color, var(--cyan)) 12%, transparent);
+        }
+        .intent-dur:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
         .gen-pill {
             display: grid; place-items: center;
@@ -785,6 +908,11 @@
         .sheet-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text); margin: 0; }
         .sheet-title b { color: var(--cyan); font-weight: 700; }
         .sheet-body { padding: 24px; overflow-y: auto; }
+        @media (max-width: 400px) {
+            .sheet-tabs { gap: 4px; padding: 12px 12px 0; }
+            .sheet-tab { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 8px; letter-spacing: 0.08em; text-align: center; white-space: nowrap; }
+            .sheet-body { padding: 18px 16px 22px; }
+        }
         .sheet-bloc { display: grid; grid-template-columns: 1fr; gap: 22px; }
         @media (min-width: 640px) { .sheet-bloc { grid-template-columns: 1fr 1fr; gap: 32px; } }
         .sheet-h3 { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,217,255,0.18); }
@@ -966,7 +1094,8 @@
 
         /* ---- Reduced motion ---- */
         @media (prefers-reduced-motion: reduce) {
-            .orb, .intro-ring, .load-ring .r2, .status-pill i, .enter-halo, .enter-halo2, .enter-label, .load-label { animation: none !important; }
+            .orb, .intro-ring, .load-ring .r2, .status-pill i, .enter-halo, .enter-halo2, .enter-label, .load-label,
+            .session-btn.is-live svg, .session-btn.is-live .session-btn-glyph, #session-status-name::before { animation: none !important; }
             .reveal { opacity: 1; transform: none; transition: none; }
             *, *::before, *::after { transition-duration: 0.01ms !important; }
         }
@@ -1076,13 +1205,15 @@
                 </button>
             </div>
             <div class="sheet-tabs" role="tablist" aria-label="Info sections">
-                <button class="sheet-tab" role="tab" data-tab="about" id="tab-about" aria-selected="true" aria-controls="pane-about">About</button>
+                <button class="sheet-tab" role="tab" data-tab="about" id="tab-about" aria-selected="false" aria-controls="pane-about" tabindex="-1">About</button>
+                <button class="sheet-tab" role="tab" data-tab="sessions" id="tab-sessions" aria-selected="true" aria-controls="pane-sessions">Sessions</button>
                 <button class="sheet-tab" role="tab" data-tab="presets" id="tab-presets" aria-selected="false" aria-controls="pane-presets" tabindex="-1">Presets</button>
                 <button class="sheet-tab" role="tab" data-tab="export" id="tab-export" aria-selected="false" aria-controls="pane-export" tabindex="-1">Export</button>
             </div>
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
                     <p class="sheet-p">Welcome to the APTFS Universe. This engine uses real-time math to generate audio and visuals. It's basically a synthesizer for the laws of physics.</p>
+                    <p class="sheet-p"><a href="why.html" style="color:var(--cyan); text-decoration:underline; text-underline-offset:3px;">Why ECHO? Read the field guide →</a></p>
                     <div class="sheet-bloc">
                         <div>
                             <h3 class="sheet-h3">Generative Modes</h3>
@@ -1099,6 +1230,14 @@
                             <p class="sheet-p">3-6-9 Vortex, Resonance, Radiant Energy.</p>
                         </div>
                     </div>
+                </div>
+                <div class="sheet-pane" id="pane-sessions" data-pane="sessions" role="tabpanel" aria-labelledby="tab-sessions">
+                    <p class="sheet-p">Choose an intent. ECHO tunes the formula, generative mode and macros for you — you can keep adjusting anything afterwards. Sessions pin the formula in place until you end them.</p>
+                    <div class="session-status" id="session-status" hidden>
+                        <span><b id="session-status-name">Session</b> <span id="session-status-time"></span></span>
+                        <button class="ibtn-mini" id="session-end-btn" type="button">End session</button>
+                    </div>
+                    <div id="session-grid" class="session-grid"></div>
                 </div>
                 <div class="sheet-pane" id="pane-presets" data-pane="presets" role="tabpanel" aria-labelledby="tab-presets" hidden>
                     <div class="preset-save">
@@ -1147,7 +1286,7 @@
 
             <div class="flex items-center gap-2">
                 <!-- Desktop inline macro sliders -->
-                <div class="hidden md:flex items-end gap-4 mr-1">
+                <div class="hidden md:flex items-end gap-4 mr-1 macro-inline">
                     <div class="sctl-inline group" title="Chaos &amp; Jitter">
                         <label class="lbl" for="temp-slider">Thermal</label>
                         <input type="range" id="temp-slider" min="0" max="100" value="50" style="width:56px; color:#f87171;">
@@ -1183,6 +1322,9 @@
                     </div>
                 </div>
 
+                <button id="session-btn" class="ibtn session-btn" type="button" title="Sessions — choose an intent" aria-label="Open session presets">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/></svg>
+                </button>
                 <button id="gen-mode-btn" class="gen-pill" aria-label="Generative mode: Off" title="Generative Mode: Off -> Ambient (Eno) -> Rhythmic (Euclidean) -> Chaos">
                     <span>○</span>
                 </button>
@@ -1279,7 +1421,7 @@
                         </div>
                         <div class="viz-time">
                             <div id="time-display">00:00</div>
-                            <div class="cap">Epoch Timer</div>
+                            <div class="cap" id="timer-cap">Epoch Timer</div>
                         </div>
                     </div>
                 </div>
@@ -2356,37 +2498,61 @@
             }
 
             if (state.isPlaying && !state.isCF) {
-                const el = Math.floor((Date.now() - state.startTime) / 1000);
-                const rem = Math.max(0, state.duration - el);
+                const nowMs = Date.now();
+                const timeDisplay = document.getElementById('time-display');
+                const timerCap = document.getElementById('timer-cap');
+                const progressBar = document.getElementById('progress-bar');
+                const fmtClock = (sec) => `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
 
-                document.getElementById('time-display').textContent = `${Math.floor(rem/60)}:${(rem%60).toString().padStart(2,'0')}`;
+                if (activeSession) {
+                    // A session owns the clock and pins the formula until it ends.
+                    if (activeSession.endsAt) {
+                        const total = Math.max(1, activeSession.endsAt - activeSession.startedAt);
+                        const rem = Math.max(0, Math.ceil((activeSession.endsAt - nowMs) / 1000));
+                        const done = Math.min(1, Math.max(0, (nowMs - activeSession.startedAt) / total));
+                        timeDisplay.textContent = fmtClock(rem);
+                        progressBar.style.width = `${done * 100}%`;
+                    } else {
+                        const elS = Math.max(0, Math.floor((nowMs - activeSession.startedAt) / 1000));
+                        timeDisplay.textContent = fmtClock(elS);
+                        progressBar.style.width = `${((elS % 180) / 180) * 100}%`;
+                    }
+                    if (timerCap && timerCap.textContent !== activeSession.capText) timerCap.textContent = activeSession.capText;
+                } else {
+                    if (timerCap && timerCap.textContent !== 'Epoch Timer') timerCap.textContent = 'Epoch Timer';
+                    const el = Math.floor((nowMs - state.startTime) / 1000);
+                    const rem = Math.max(0, state.duration - el);
 
-                document.getElementById('progress-bar').style.width = `${(el / state.duration) * 100}%`;
+                    timeDisplay.textContent = fmtClock(rem);
+
+                    progressBar.style.width = `${(el / state.duration) * 100}%`;
+
+                    if (el >= state.duration - 15) {
+                        const curIdx = allFormulas.findIndex(f => f.id === state.active.id);
+                        const nextIdx = (curIdx + 1) % allFormulas.length;
+                        const nextF = allFormulas[nextIdx];
+
+                        audio.crossfade(nextF);
+
+                        state.active = nextF;
+                        state.startTime = Date.now();
+                        state.currentSec = nextF.section;
+
+                        const secColor = SECTIONS[state.currentSec].color;
+                        const vizFormula = document.getElementById('viz-formula');
+
+                        document.getElementById('viz-title').textContent = nextF.name;
+                        vizFormula.textContent = nextF.latex;
+                        vizFormula.style.color = secColor;
+                        vizFormula.style.textShadow = `0 0 10px ${secColor}40`;
+                        document.getElementById('viz-desc').textContent = nextF.desc;
+
+                        buildUI();
+                    }
+                }
+
                 document.getElementById('displacement-val').textContent = (level * 100).toFixed(2) + "%";
                 document.getElementById('disp-bar').style.width = (level * 100) + "%";
-
-                if (el >= state.duration - 15) {
-                    const curIdx = allFormulas.findIndex(f => f.id === state.active.id);
-                    const nextIdx = (curIdx + 1) % allFormulas.length;
-                    const nextF = allFormulas[nextIdx];
-
-                    audio.crossfade(nextF);
-
-                    state.active = nextF;
-                    state.startTime = Date.now();
-                    state.currentSec = nextF.section;
-
-                    const secColor = SECTIONS[state.currentSec].color;
-                    const vizFormula = document.getElementById('viz-formula');
-
-                    document.getElementById('viz-title').textContent = nextF.name;
-                    vizFormula.textContent = nextF.latex;
-                    vizFormula.style.color = secColor;
-                    vizFormula.style.textShadow = `0 0 10px ${secColor}40`;
-                    document.getElementById('viz-desc').textContent = nextF.desc;
-
-                    buildUI();
-                }
             }
             if (modal.classList.contains('modal-closed')) requestAnimationFrame(draw);
         }
@@ -2548,14 +2714,8 @@
         };
 
         document.getElementById('stop-btn').onclick = () => {
-            state.isPlaying = false;
-            state.active = null;
-            audio.kill(audio.layers.A); audio.kill(audio.layers.B);
-            audio.setGenMode('off');
-            document.getElementById('viz-title').textContent = "Field Nullified";
-            document.getElementById('viz-formula').textContent = "λ = select_node";
-            buildUI();
-            saveState();
+            abortSession();
+            stopEngineCore();
         };
 
         document.getElementById('prev-btn').onclick = (e) => {
@@ -2966,9 +3126,10 @@
                 });
                 panes.forEach(p => p.toggleAttribute('hidden', p.dataset.pane !== name));
                 if (name === 'presets') renderPresetPane();
+                if (name === 'sessions') renderSessionPane();
             }
-            // Reset to About when modal opens
-            const origInfo = document.getElementById('info-btn').onclick;
+            window.activateSheetTab = activateTab;
+            // Reset to About when the info button opens the sheet
             document.getElementById('info-btn').addEventListener('click', () => { activateTab('about'); renderPresetPane(); }, true);
         })();
 
@@ -3366,21 +3527,370 @@
             });
         })();
 
+        /* ---- Intent sessions (smart preset chooser) ----
+           A session is a thin, declarative layer over the engine: it picks a
+           formula, a generative mode and macro values, then owns the clock
+           (pins the formula, optionally fades out at a deadline). Manual
+           controls still work while a session is running. */
+        const SESSION_MINUTES_KEY = 'echo-session-minutes';
+        const SESSION_DURATIONS = [5, 10, 20, 30, 45, 60];
+        const SESSION_FADE_MS = 8000;
+
+        const INTENTS = {
+            meditation: {
+                label: 'Meditation', glyph: '◎', color: '#00d9ff',
+                tagline: 'Settle into stillness',
+                desc: 'Low, slow ground tones wrapped in drifting clouds. Let thoughts pass.',
+                formulaId: 'sch', mode: 'eno',
+                params: { temperature: 0.28, polarity: 0.62, resonance: 0.68, density: 0.30, tuning: 0 }
+            },
+            awareness: {
+                label: 'Awareness', glyph: '◉', color: '#a855f7',
+                tagline: 'Presence without effort',
+                desc: 'Clear tones spaced by the golden ratio — room to notice what is here.',
+                formulaId: 'tn', mode: 'phi',
+                params: { temperature: 0.36, polarity: 0.58, resonance: 0.60, density: 0.40, tuning: 0 }
+            },
+            calm: {
+                label: 'Calm Abiding', glyph: '◍', color: '#34d399',
+                tagline: 'Stability without strain',
+                desc: 'Even, breathing pulses — attention resting on a quiet rhythm.',
+                formulaId: 'lwat', mode: 'euclid',
+                params: { temperature: 0.32, polarity: 0.55, resonance: 0.64, density: 0.34, tuning: 0 }
+            },
+            timed: {
+                label: 'Timed Session', glyph: '◷', color: '#facc15',
+                tagline: 'A beginning and an end',
+                desc: 'A complete arc on Chronos that fades itself out. Pick how long.',
+                formulaId: 'd4', mode: 'phi', timed: true,
+                params: { temperature: 0.30, polarity: 0.60, resonance: 0.64, density: 0.34, tuning: 0 }
+            },
+            random: {
+                label: 'Random', glyph: '⁂', color: '#ff2d87',
+                tagline: 'Let the manifold decide',
+                desc: 'A fresh formula, mode and macro set each time — coherent, never the same.',
+                formulaId: null, mode: null, random: true
+            }
+        };
+        const INTENT_ORDER = ['meditation', 'awareness', 'calm', 'timed', 'random'];
+        const SESSION_MODE_NAMES = { off: 'Silent', eno: 'Ambient', euclid: 'Euclidean', chaos: 'Chaos', phi: 'Phi', cell: 'Cellular' };
+        const SESSION_BTN_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/></svg>';
+
+        let activeSession = null;
+        let sessionGuardTimer = null;
+
+        function getSessionMinutes() {
+            let m = 20;
+            try {
+                const v = Number(localStorage.getItem(SESSION_MINUTES_KEY));
+                if (SESSION_DURATIONS.includes(v)) m = v;
+            } catch (e) {}
+            return m;
+        }
+        function setSessionMinutes(min) {
+            try { localStorage.setItem(SESSION_MINUTES_KEY, String(min)); } catch (e) {}
+        }
+
+        function rollRandomRecipe() {
+            const pool = allFormulas.filter(f => !state.active || f.id !== state.active.id);
+            const f = pool[Math.floor(Math.random() * pool.length)] || allFormulas[0];
+            const modes = ['eno', 'euclid', 'chaos', 'phi', 'cell'];
+            const rng = (a, b) => +(a + Math.random() * (b - a)).toFixed(2);
+            const tunes = [0, 0, 0, -2, -1, 1, 2];
+            return {
+                formulaId: f.id,
+                mode: modes[Math.floor(Math.random() * modes.length)],
+                params: {
+                    temperature: rng(0.25, 0.65),
+                    polarity: rng(0.40, 0.72),
+                    resonance: rng(0.45, 0.75),
+                    density: rng(0.25, 0.55),
+                    tuning: tunes[Math.floor(Math.random() * tunes.length)]
+                }
+            };
+        }
+
+        function syncMacroControls() {
+            const setSlider = (ids, pct) => ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.value = pct; el.style.setProperty('--fill', pct + '%'); }
+            });
+            setSlider(['temp-slider', 'temp-slider-m'], Math.round(state.temperature * 100));
+            setSlider(['polar-slider', 'polar-slider-m'], Math.round(state.polarity * 100));
+            setSlider(['res-slider', 'res-slider-m'], Math.round(state.resonance * 100));
+            setSlider(['den-slider', 'den-slider-m'], Math.round(state.density * 100));
+            setSlider(['master-vol', 'master-vol-m'], Math.round(state.volume * 100));
+            const volPct = Math.round(state.volume * 100) + '%';
+            const volH = document.getElementById('vol-label'); if (volH) volH.textContent = volPct;
+            const volM = document.getElementById('vol-label-m'); if (volM) volM.textContent = volPct;
+            const tuneDisp = document.getElementById('tune-display');
+            if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
+            if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
+        }
+
+        function restoreMasterGain() {
+            if (!audio.ctx || !audio.master) return;
+            const now = audio.ctx.currentTime;
+            audio.master.gain.cancelScheduledValues(now);
+            audio.master.gain.setValueAtTime(state.volume, now);
+        }
+
+        function stopEngineCore(title) {
+            state.isPlaying = false;
+            state.active = null;
+            audio.kill(audio.layers.A); audio.kill(audio.layers.B);
+            audio.setGenMode('off');
+            restoreMasterGain();
+            document.getElementById('viz-title').textContent = title || 'Field Nullified';
+            document.getElementById('viz-formula').textContent = 'λ = select_node';
+            document.getElementById('time-display').textContent = '00:00';
+            const cap = document.getElementById('timer-cap'); if (cap) cap.textContent = 'Epoch Timer';
+            const bar = document.getElementById('progress-bar'); if (bar) bar.style.width = '0%';
+            buildUI();
+            saveState();
+        }
+
+        function clockStr(sec) {
+            sec = Math.max(0, Math.floor(sec));
+            return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        }
+
+        function updateSessionStatusTime() {
+            const el = document.getElementById('session-status-time');
+            if (!el) return;
+            if (!activeSession) { el.textContent = ''; return; }
+            const now = Date.now();
+            if (activeSession.endsAt) {
+                el.textContent = '· ' + clockStr(Math.ceil((activeSession.endsAt - now) / 1000)) + ' remaining';
+            } else {
+                el.textContent = '· ' + clockStr((now - activeSession.startedAt) / 1000) + ' elapsed';
+            }
+        }
+
+        function updateSessionChrome() {
+            const btn = document.getElementById('session-btn');
+            if (btn) {
+                btn.classList.toggle('is-live', !!activeSession);
+                if (activeSession) {
+                    btn.style.setProperty('--intent-color', activeSession.color);
+                    btn.innerHTML = `<span class="session-btn-glyph" aria-hidden="true">${activeSession.glyph}</span>`;
+                    btn.title = `${activeSession.label} session · open sessions`;
+                    btn.setAttribute('aria-label', `${activeSession.label} session active — open session presets`);
+                } else {
+                    btn.style.removeProperty('--intent-color');
+                    btn.innerHTML = SESSION_BTN_ICON;
+                    btn.title = 'Sessions — choose an intent';
+                    btn.setAttribute('aria-label', 'Open session presets');
+                }
+            }
+            const cap = document.getElementById('timer-cap');
+            if (cap) cap.style.color = activeSession ? activeSession.color : '';
+            const status = document.getElementById('session-status');
+            if (status) {
+                if (activeSession) {
+                    status.hidden = false;
+                    status.style.setProperty('--intent-color', activeSession.color);
+                    const nameEl = document.getElementById('session-status-name');
+                    if (nameEl) nameEl.textContent = `${activeSession.glyph} ${activeSession.label}` + (activeSession.detail ? ` · ${activeSession.detail}` : '');
+                    updateSessionStatusTime();
+                } else {
+                    status.hidden = true;
+                }
+            }
+            document.querySelectorAll('.intent-card').forEach(card => {
+                const isActive = !!activeSession && card.dataset.intent === activeSession.intentId;
+                card.classList.toggle('is-active', isActive);
+                const badge = card.querySelector('.intent-live');
+                if (badge) badge.hidden = !isActive;
+            });
+        }
+
+        function renderSessionPane() {
+            const grid = document.getElementById('session-grid');
+            if (!grid) return;
+            const minutes = getSessionMinutes();
+            grid.innerHTML = INTENT_ORDER.map(id => {
+                const def = INTENTS[id];
+                const live = !!activeSession && activeSession.intentId === id;
+                let meta;
+                if (def.random) {
+                    meta = '<span>Any formula</span><span>Any mode</span><span>Fresh roll</span>';
+                } else {
+                    const f = allFormulas.find(x => x.id === def.formulaId);
+                    meta = `<span>${f ? f.name : '—'}</span><span>${def.glyph} ${SESSION_MODE_NAMES[def.mode]}</span><span>${def.timed ? 'self-fading' : 'open-ended'}</span>`;
+                }
+                const durations = def.timed ? `
+                    <div class="intent-durations" role="group" aria-label="Session length in minutes">
+                        ${SESSION_DURATIONS.map(m => `<button class="intent-dur" type="button" data-minutes="${m}" aria-pressed="${m === minutes}" title="${m} minute session">${m}m</button>`).join('')}
+                    </div>` : '';
+                const aria = def.timed ? `Start a ${minutes} minute ${def.label}` : `Start ${def.label}`;
+                return `<article class="intent-card${def.random ? ' intent-card--random' : ''}${live ? ' is-active' : ''}" data-intent="${id}" style="--i-color:${def.color}">
+                    <span class="intent-live"${live ? '' : ' hidden'}>Active</span>
+                    <button class="intent-hit" type="button" data-intent-start="${id}" aria-label="${aria}">
+                        <span class="intent-head">
+                            <span class="intent-glyph" aria-hidden="true">${def.glyph}</span>
+                            <span class="intent-name">${def.label}</span>
+                            <span class="intent-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        </span>
+                        <span class="intent-tag">${def.tagline}</span>
+                        <span class="intent-desc">${def.desc}</span>
+                        <span class="intent-meta">${meta}</span>
+                    </button>
+                    ${durations}
+                </article>`;
+            }).join('');
+
+            grid.querySelectorAll('[data-intent-start]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.intentStart;
+                    const def = INTENTS[id];
+                    startSession(id, def && def.timed ? { minutes: getSessionMinutes() } : undefined);
+                });
+            });
+            grid.querySelectorAll('.intent-dur').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const m = Number(btn.dataset.minutes);
+                    setSessionMinutes(m);
+                    startSession('timed', { minutes: m });
+                });
+            });
+            updateSessionChrome();
+        }
+
+        function clearSessionTimers() {
+            if (sessionGuardTimer) { clearInterval(sessionGuardTimer); sessionGuardTimer = null; }
+        }
+
+        function endSessionState() {
+            activeSession = null;
+            updateSessionChrome();
+        }
+
+        function abortSession() {
+            if (!activeSession) return;
+            clearSessionTimers();
+            endSessionState();
+            restoreMasterGain();
+        }
+
+        function scheduleSessionFade(seconds) {
+            if (!audio.ctx || !audio.master) return;
+            const now = audio.ctx.currentTime;
+            const g = audio.master.gain;
+            const dur = Math.max(0.05, seconds);
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(g.value, now);
+            g.linearRampToValueAtTime(0, now + dur);
+        }
+
+        function completeSession() {
+            const s = activeSession;
+            if (!s) return;
+            clearSessionTimers();
+            endSessionState();
+            stopEngineCore();
+            showToast(`${s.label} complete` + (s.minutes ? ` · ${s.minutes} min` : ''));
+        }
+
+        function sessionGuard() {
+            if (!activeSession) return;
+            if (!state.isPlaying) { abortSession(); return; }
+            updateSessionStatusTime();
+            if (activeSession.endsAt) {
+                const rem = activeSession.endsAt - Date.now();
+                if (rem <= 0) { completeSession(); return; }
+                if (rem <= SESSION_FADE_MS && !activeSession.fading) {
+                    activeSession.fading = true;
+                    scheduleSessionFade(rem / 1000);
+                }
+            }
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) sessionGuard(); });
+
+        async function startSession(intentId, opts) {
+            const def = INTENTS[intentId];
+            if (!def) return;
+            const recipe = def.random
+                ? rollRandomRecipe()
+                : { formulaId: def.formulaId, mode: def.mode, params: def.params };
+            const formula = allFormulas.find(f => f.id === recipe.formulaId);
+            if (!formula) { showToast('Formula unavailable'); return; }
+
+            abortSession();
+            await audio.setup();
+            restoreMasterGain();
+
+            const p = recipe.params || {};
+            const clamp01 = (v) => Math.max(0, Math.min(1, v));
+            if (Number.isFinite(p.temperature)) state.temperature = clamp01(p.temperature);
+            if (Number.isFinite(p.polarity)) state.polarity = clamp01(p.polarity);
+            if (Number.isFinite(p.resonance)) state.resonance = clamp01(p.resonance);
+            if (Number.isFinite(p.density)) state.density = clamp01(p.density);
+            if (Number.isFinite(p.tuning)) state.tuning = Math.round(p.tuning);
+            state.genMode = recipe.mode || 'eno';
+            syncMacroControls();
+            updateGenBtnUI();
+            audio.sync();
+
+            const minutes = def.timed ? Math.max(1, Math.round((opts && opts.minutes) || getSessionMinutes())) : null;
+            const now = Date.now();
+            activeSession = {
+                intentId,
+                label: def.label,
+                glyph: def.glyph,
+                color: def.color,
+                startedAt: now,
+                endsAt: minutes ? now + minutes * 60000 : null,
+                minutes,
+                fading: false,
+                detail: formula.name + (def.random ? ' · ' + SESSION_MODE_NAMES[recipe.mode] : ''),
+                capText: `${def.glyph} ${def.label.toUpperCase()} · ${minutes ? 'REMAINING' : 'ELAPSED'}`
+            };
+
+            await activate(formula);
+            restoreMasterGain();
+
+            closeModal();
+            renderSessionPane();
+            sessionGuardTimer = setInterval(sessionGuard, 250);
+            showToast(`${def.label} · ${formula.name}` + (minutes ? ` · ${minutes} min` : ''));
+        }
+
+        (function wireSessionEnd() {
+            const endBtn = document.getElementById('session-end-btn');
+            if (!endBtn) return;
+            endBtn.addEventListener('click', () => {
+                if (!activeSession) return;
+                abortSession();
+                stopEngineCore();
+                showToast('Session ended');
+            });
+        })();
+
         let lastFocus = null;
         const modal = document.getElementById('info-modal');
         const infoBtn = document.getElementById('info-btn');
+        const sessionBtn = document.getElementById('session-btn');
         const closeBtn = document.getElementById('close-modal');
+        let modalOpener = null;
 
-        infoBtn.onclick = () => {
-            lastFocus = document.activeElement;
+        function openModal(tab) {
+            modalOpener = document.activeElement;
+            lastFocus = modalOpener;
             modal.classList.remove('modal-closed');
-            setTimeout(() => closeBtn.focus(), 60);
-        };
+            if (typeof window.activateSheetTab === 'function') window.activateSheetTab(tab || 'about');
+            setTimeout(() => {
+                const selected = modal.querySelector('.sheet-tab[aria-selected="true"]') || closeBtn;
+                selected.focus();
+            }, 60);
+        }
+
+        infoBtn.onclick = () => openModal('about');
+        if (sessionBtn) sessionBtn.onclick = () => openModal('sessions');
         const closeModal = () => {
             modal.classList.add('modal-closed');
-            const target = lastFocus && lastFocus.isConnected && lastFocus !== document.body
-                ? lastFocus
-                : infoBtn;
+            const target = (lastFocus && lastFocus.isConnected && lastFocus !== document.body) ? lastFocus
+                : (modalOpener && modalOpener.isConnected && modalOpener !== document.body ? modalOpener : infoBtn);
             target.focus();
             requestAnimationFrame(draw);
         };
