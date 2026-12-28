@@ -12,18 +12,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ECHO · Harmonic Manifold 5.0</title>
-    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 5 generative modes (Eno/Euclid/Chaos/Phi/Cellular), 5 intent sessions, smooth crossfades and one-tap MP3/WAV export. Standalone audio-reactive engine, no library required.">
+    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 7 generative modes (Eno/Euclid/Chaos/Phi/Cellular/Turing/Markov) plus Perlin Drift, 5 intent sessions, smooth crossfades and one-tap MP3/WAV export. Standalone audio-reactive engine, no library required.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ECHO · Harmonic Manifold">
     <meta property="og:title" content="ECHO · Harmonic Manifold 5.0">
-    <meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
+    <meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 7 modes + Perlin Drift, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
     <meta property="og:url" content="https://kajica2.github.io/echo-manifold/">
     <meta property="og:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="ECHO · Harmonic Manifold 5.0">
-    <meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export.">
+    <meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 7 modes + Perlin Drift, intent sessions and one-click MP3/WAV export.">
     <meta name="twitter:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
     <meta name="theme-color" content="#050506">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -31,7 +31,7 @@
     <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content="ECHO · Harmonic Manifold 5.0" />
-    <meta property="og:description" content="Generative audio engine · 30 formulas · 5 modes" />
+    <meta property="og:description" content="Generative audio engine · 30 formulas · 7 modes + Perlin Drift" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kajica2.github.io/echo-manifold/" />
 <style>
@@ -196,6 +196,8 @@
         html[data-theme="light"] .gen-chaos { background: rgba(255, 0, 102, 0.14); border-color: rgba(255, 0, 102, 0.55); box-shadow: none; }
         html[data-theme="light"] .gen-phi   { background: rgba(251, 146, 60, 0.16); border-color: rgba(251, 146, 60, 0.55); box-shadow: none; }
         html[data-theme="light"] .gen-cell  { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.5); box-shadow: none; }
+        html[data-theme="light"] .gen-turing{ background: rgba(45, 212, 191, 0.16); border-color: rgba(13, 148, 136, 0.55); box-shadow: none; }
+        html[data-theme="light"] .gen-markov{ background: rgba(192, 132, 252, 0.16); border-color: rgba(168, 85, 247, 0.55); box-shadow: none; }
 
         html, body { margin: 0; padding: 0; height: 100%; }
         html { -webkit-text-size-adjust: 100%; }
@@ -501,6 +503,7 @@
         .intent-dur:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
         .gen-pill {
+            position: relative;
             display: grid; place-items: center;
             width: 44px; height: 44px; flex: none;
             border-radius: 999px;
@@ -521,6 +524,72 @@
         .gen-chaos { color: #ff4d88; border-color: rgba(255, 0, 102, 0.45); background: rgba(255, 0, 102, 0.1); box-shadow: 0 0 18px rgba(255, 0, 102, 0.14); }
         .gen-phi   { color: #fb923c; border-color: rgba(251, 146, 60, 0.45); background: rgba(251, 146, 60, 0.1); box-shadow: 0 0 18px rgba(251, 146, 60, 0.14); }
         .gen-cell  { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.1); box-shadow: 0 0 18px rgba(74, 222, 128, 0.14); }
+        .gen-turing{ color: #2dd4bf; border-color: rgba(45, 212, 191, 0.45); background: rgba(45, 212, 191, 0.1); box-shadow: 0 0 18px rgba(45, 212, 191, 0.14); }
+        .gen-markov{ color: #c084fc; border-color: rgba(192, 132, 252, 0.45); background: rgba(192, 132, 252, 0.1); box-shadow: 0 0 18px rgba(192, 132, 252, 0.14); }
+        .gen-pill.drift-on::after {
+            content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%;
+            background: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.8); animation: pulse 2.4s ease-in-out infinite;
+        }
+
+        /* ---- Generative mode picker ---- */
+        .gen-picker-backdrop {
+            position: fixed; inset: 0; z-index: 65; background: var(--scrim);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        }
+        .gen-picker-backdrop[hidden], .gen-picker[hidden] { display: none !important; }
+        .gen-picker {
+            position: fixed; z-index: 80; top: 82px; left: 50%; transform: translateX(-50%);
+            width: min(392px, calc(100vw - 24px)); max-height: min(86vh, 704px); overflow-y: auto;
+            padding: 16px; border-radius: 22px;
+            background: var(--surface); border: 1px solid var(--hairline);
+            box-shadow: var(--shadow-lg), inset 0 1px 0 var(--bevel);
+            backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+        }
+        @media (max-width: 767px) {
+            .gen-picker {
+                top: auto; bottom: 0; left: 0; right: 0; transform: none; width: 100%;
+                max-height: 80dvh; border-radius: 24px 24px 0 0;
+                padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+            }
+            .gen-picker::before {
+                content: ""; display: block; width: 42px; height: 4px; border-radius: 4px;
+                background: var(--scroll-thumb); margin: -6px auto 12px;
+            }
+        }
+        .gen-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 10px; }
+        .gen-picker-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text); }
+        .gen-picker-head .ibtn-mini { min-width: 30px; height: 28px; padding: 0 8px; }
+        .gen-group-title {
+            display: flex; align-items: center; gap: 10px; margin: 14px 4px 6px;
+            font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-faint);
+        }
+        .gen-group-title::after { content: ""; flex: 1; height: 1px; background: var(--keyline); }
+        .gen-opt {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            padding: 9px 10px; border-radius: 13px; cursor: pointer; text-align: left;
+            border: 1px solid transparent; background: transparent; color: var(--text-dim);
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .gen-opt:hover { background: var(--ctl-bg-hover); color: var(--text); }
+        .gen-opt:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .gen-opt[aria-pressed="true"] {
+            background: color-mix(in srgb, var(--opt-color, var(--cyan)) 12%, transparent);
+            border-color: color-mix(in srgb, var(--opt-color, var(--cyan)) 45%, transparent);
+        }
+        .gen-opt .g-glyph {
+            width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 10px;
+            font-family: var(--font-mono); font-weight: 700; font-size: 14px;
+            color: var(--opt-color, var(--cyan));
+            border: 1px solid color-mix(in srgb, var(--opt-color, var(--cyan)) 35%, transparent);
+            background: color-mix(in srgb, var(--opt-color, var(--cyan)) 10%, transparent);
+        }
+        .gen-opt .g-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .gen-opt .g-name { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); }
+        .gen-opt .g-hint { font-size: 10.5px; line-height: 1.45; color: var(--text-faint); }
+        .gen-opt .g-check { margin-left: auto; flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--opt-color, var(--cyan)); }
+        .gen-opt.is-off { --opt-color: var(--text-dim); }
+        .gen-opt.is-drift { margin-top: 2px; border-color: var(--hairline); background: var(--card-bg); }
+        .gen-opt.is-drift[aria-pressed="true"] { --opt-color: #a855f7; }
 
         .pill-engage {
             display: flex; align-items: center; gap: 8px;
@@ -1249,14 +1318,17 @@
                                 <strong>Euclidean (◴):</strong> Geometric polyrhythms (Bjorklund algorithm).<br>
                                 <strong>Chaos (@):</strong> Fluid melodies driven by Lorenz Attractor.<br>
                                 <strong>Phi (Φ):</strong> Recursive timing based on the Golden Ratio.<br>
-                                <strong>Cellular (▦):</strong> Evolving arpeggios using Rule 30 Automata.
+                                <strong>Cellular (▦):</strong> Evolving arpeggios using Rule 30 Automata.<br>
+                                <strong>Turing Machine (⊞):</strong> 16-bit shift register; Thermal sets drift / lock.<br>
+                                <strong>Markov Chain (⇄):</strong> Weighted scale transitions; Thermal sets gravity / leap.<br>
+                                <strong>Perlin Drift (≈):</strong> Smooth modulation layer over any mode. Open the picker to toggle it.
                             </p>
                         </div>
                         <div>
                             <h3 class="sheet-h3 warn">The Tesla Manifold</h3>
                             <p class="sheet-p">3-6-9 Vortex, Resonance, Radiant Energy.</p>
                             <h3 class="sheet-h3" style="margin-top: 18px;">Shortcuts</h3>
-                            <p class="sheet-p"><strong>← / →</strong> formulas · <strong>↑ / ↓</strong> tune · <strong>Space</strong> engage / null · <strong>?</strong> this guide</p>
+                            <p class="sheet-p"><strong>← / →</strong> formulas · <strong>↑ / ↓</strong> tune · <strong>Space</strong> engage / null · <strong>M</strong> mode picker · <strong>?</strong> this guide</p>
                         </div>
                     </div>
                 </div>
@@ -1366,7 +1438,7 @@
                 <button id="session-btn" class="ibtn session-btn" type="button" title="Sessions — choose an intent" aria-label="Open session presets">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/></svg>
                 </button>
-                <button id="gen-mode-btn" class="gen-pill" aria-label="Generative mode: Off" title="Generative Mode: Off -> Ambient (Eno) -> Rhythmic (Euclidean) -> Chaos">
+                <button id="gen-mode-btn" class="gen-pill" type="button" aria-label="Generative mode: Silent" title="Choose generative mode" aria-haspopup="dialog" aria-expanded="false">
                     <span>○</span>
                 </button>
                 <button id="rec-btn" class="ibtn rec-btn" type="button" title="Record audio to MP3" aria-label="Record audio to MP3" aria-pressed="false">
@@ -1394,6 +1466,16 @@
             </button>
         </div>
     </header>
+
+    <!-- Generative mode picker -->
+    <div id="gen-picker-backdrop" class="gen-picker-backdrop" hidden></div>
+    <div id="gen-picker" class="gen-picker" role="dialog" aria-label="Generative mode" hidden>
+        <div class="gen-picker-head">
+            <span class="gen-picker-title">Generative Mode</span>
+            <button id="gen-picker-close" class="ibtn-mini" type="button" aria-label="Close mode picker">✕</button>
+        </div>
+        <div id="gen-picker-body"></div>
+    </div>
 
     <!-- Studio dock (mobile macro field) -->
     <div id="studio-dock" class="studio-dock md:hidden mono">
@@ -1597,6 +1679,7 @@
             density: 0.5,
             tuning: 0,
             genMode: 'eno',
+            drift: false,
             fftData: new Uint8Array(256),
             duration: 180,
             isCF: false
@@ -1613,6 +1696,7 @@
                 currentSec: state.currentSec,
                 activeId: state.active ? state.active.id : null,
                 genMode: state.genMode,
+                drift: !!state.drift,
                 tuning: state.tuning,
                 volume: state.volume,
                 temperature: state.temperature,
@@ -1657,6 +1741,9 @@
                 this.cells = [0, 0, 0, 1, 0, 0, 0, 0];
                 this.cur = 'A';
                 this.init = false;
+                this.mod = { temperature: 0, polarity: 0, density: 0, tune: 0 };
+                this.turing = { reg: 0 };
+                this.markov = { degree: 0 };
             }
 
             async setup() {
@@ -1714,6 +1801,8 @@
                     else if (mode === 'chaos') this.tickChaos();
                     else if (mode === 'phi') this.tickPhi();
                     else if (mode === 'cell') this.tickCellular();
+                    else if (mode === 'turing') this.tickTuring();
+                    else if (mode === 'markov') this.tickMarkov();
                 }
             }
 
@@ -1988,6 +2077,111 @@
                 osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
             }
 
+            spawnSeqTone(freq, opts) {
+                opts = opts || {};
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const pan = this.ctx.createStereoPanner();
+                const now = this.ctx.currentTime;
+                const dur = Math.max(0.06, opts.dur || 0.35);
+                const peak = Math.max(0.001, (opts.gain || 0.12) * effectiveValue('density'));
+                const panAmt = effectiveValue('polarity');
+
+                osc.type = opts.type || 'sine';
+                osc.frequency.value = Math.max(20, freq);
+                pan.pan.value = (opts.pan != null ? opts.pan : (Math.random() * 2 - 1)) * panAmt * 0.7;
+
+                osc.connect(gain); gain.connect(pan); pan.connect(this.genGain);
+                osc.start(now);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(peak, now + Math.min(0.025, dur * 0.25));
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                try { osc.stop(now + dur + 0.06); } catch (e) {}
+                osc.onended = () => { try { osc.disconnect(); gain.disconnect(); pan.disconnect(); } catch (e) {} };
+            }
+
+            tickTuring() {
+                if (state.genMode !== 'turing' || !state.isPlaying) return;
+                if (!this.turing.reg) this.turing.reg = ((Math.random() * 0xFFFF) | 0) || 0xACE1;
+
+                const reg = this.turing.reg;
+                const outBit = reg & 1;
+                // Thermal = write-back probability: 0 locks into a 16-step loop, 1 keeps mutating.
+                const driftProb = Math.max(0, Math.min(1, effectiveValue('temperature') * 0.8));
+                const feedback = Math.random() < driftProb ? (Math.random() < 0.5 ? 1 : 0) : outBit;
+                this.turing.reg = ((reg >>> 1) | (feedback << 15)) & 0xFFFF;
+
+                const rootBase = state.active ? state.active.freq : 432;
+                const root = rootBase * Math.pow(2, effectiveValue('tune') / 12);
+                const degrees = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24, 26];
+                const nibble = (reg >> 4) & 0x0F;
+                const freq = root * Math.pow(2, degrees[nibble] / 12);
+
+                if (outBit) {
+                    this.spawnSeqTone(freq, {
+                        type: 'triangle',
+                        dur: 0.28 + Math.random() * 0.18,
+                        gain: 0.13
+                    });
+                }
+
+                const bpm = 92 + effectiveValue('density') * 84;
+                const stepMs = (60000 / bpm) * (0.5 + Math.random() * 0.35);
+                this.genTimer = setTimeout(() => this.tickTuring(), stepMs);
+            }
+
+            tickMarkov() {
+                if (state.genMode !== 'markov' || !state.isPlaying) return;
+
+                const degrees = 7;
+                const scale = [0, 2, 4, 5, 7, 9, 11];
+                const effTemp = effectiveValue('temperature');
+                const effDens = effectiveValue('density');
+                const cur = this.markov.degree || 0;
+                const weights = [];
+                let total = 0;
+
+                for (let d = 0; d < degrees; d++) {
+                    const dist = Math.abs(d - cur);
+                    let w;
+                    if (dist === 0) w = 0.10;
+                    else if (dist === 1) w = 1.0;
+                    else if (dist === 2) w = 0.42 + effTemp * 0.7;
+                    else if (dist === 3) w = 0.10 + effTemp * 0.5;
+                    else w = 0.02 + effTemp * 0.38;
+                    // Low Thermal pulls more strongly back toward the tonic (home).
+                    const pull = (1 - effTemp) * 0.6;
+                    w *= 1 + pull * (d === 0 ? 1.7 : d <= 2 ? 0.45 : -0.2);
+                    w = Math.max(0.001, w);
+                    weights.push(w);
+                    total += w;
+                }
+
+                let r = Math.random() * total;
+                let next = cur;
+                for (let d = 0; d < degrees; d++) {
+                    r -= weights[d];
+                    if (r <= 0) { next = d; break; }
+                }
+                this.markov.degree = next;
+
+                const rootBase = state.active ? state.active.freq : 432;
+                const root = rootBase * Math.pow(2, effectiveValue('tune') / 12);
+                const octaveUp = Math.random() < 0.10 + effTemp * 0.14 ? 12 : 0;
+                const freq = root * Math.pow(2, (scale[next] + octaveUp) / 12);
+
+                if (Math.random() > 0.10) {
+                    this.spawnSeqTone(freq, {
+                        type: 'triangle',
+                        dur: 0.42 + Math.random() * 0.35,
+                        gain: 0.12
+                    });
+                }
+
+                const stepMs = 300 + (1 - effDens) * 220 + Math.random() * 70;
+                this.genTimer = setTimeout(() => this.tickMarkov(), stepMs);
+            }
+
             build(formula, layerKey) {
                 const layer = this.layers[layerKey];
                 const now = this.ctx.currentTime;
@@ -2088,25 +2282,29 @@
             }
 
             sync() {
+                const effTemp = effectiveValue('temperature');
+                const effPol = effectiveValue('polarity');
+                const effDens = effectiveValue('density');
+                const effTune = effectiveValue('tune');
                 if (this.filter) {
                     this.filter.Q.setTargetAtTime(state.resonance * 20, this.ctx.currentTime, 0.1);
                 }
 
                 ['A', 'B'].forEach(key => {
                     const layer = this.layers[key];
-                    const fmMult = 0.2 + state.temperature * 2.0;
-                    const tMult = Math.pow(2, state.tuning / 12);
+                    const fmMult = 0.2 + effTemp * 2.0;
+                    const tMult = Math.pow(2, effTune / 12);
 
                     layer.modGains.forEach(item => {
                         try { item.node.gain.setTargetAtTime(item.base * fmMult, this.ctx.currentTime, 0.1); } catch(e) {}
                     });
 
-                    const width = state.polarity;
+                    const width = effPol;
                     layer.panners.forEach(item => {
                         try { item.node.pan.setTargetAtTime(item.base * width, this.ctx.currentTime, 0.1); } catch(e) {}
                     });
 
-                    const dens = state.density * 3.0;
+                    const dens = effDens * 3.0;
                     layer.harmonics.forEach(item => {
                         try { item.node.gain.setTargetAtTime(item.base * dens, this.ctx.currentTime, 0.1); } catch(e) {}
                     });
@@ -2332,9 +2530,12 @@
             const REDUCE = prefersReducedMotion();
             const w = mainCanvas.width, h = mainCanvas.height, cx = w/2, cy = h/2;
 
-            const speedMult = 0.5 + state.temperature * 1.5;
+            const effTemp = effectiveValue('temperature');
+            const effPol = effectiveValue('polarity');
+            const effDens = effectiveValue('density');
+            const speedMult = 0.5 + effTemp * 1.5;
             const time = REDUCE ? 0 : (performance.now() / 1000) * speedMult;
-            const hueShift = (state.polarity - 0.5) * 180;
+            const hueShift = (effPol - 0.5) * 180;
             document.getElementById('viz-container').style.filter = `hue-rotate(${hueShift}deg)`;
 
             mainCtx.shadowBlur = state.resonance * 30;
@@ -2352,11 +2553,11 @@
                 mainCtx.lineWidth = (1 + level * 5) * (0.5 + state.resonance);
                 const type = state.active.type;
 
-                const jit = REDUCE ? 0 : state.temperature * 2;
+                const jit = REDUCE ? 0 : effTemp * 2;
                 mainCtx.save();
                 mainCtx.translate((Math.random() - 0.5) * jit, (Math.random() - 0.5) * jit);
 
-                const dMult = 0.2 + state.density * 1.5;
+                const dMult = 0.2 + effDens * 1.5;
 
                 if (type === 'blackhole') {
                     mainCtx.save();
@@ -2423,7 +2624,7 @@
                     }
 
                 } else if (type === 'neural') {
-                    if (Math.random() > 0.9 - (state.temperature*0.1)) {
+                    if (Math.random() > 0.9 - (effTemp*0.1)) {
                         const x = Math.random() * w; const y = Math.random() * h;
                         mainCtx.fillStyle = "white"; mainCtx.beginPath(); mainCtx.arc(x,y, 4, 0, Math.PI*2); mainCtx.fill();
                         mainCtx.beginPath(); mainCtx.moveTo(cx, cy); mainCtx.lineTo(x, y);
@@ -2851,6 +3052,7 @@
             } else {
                 audio.play(f);
             }
+            syncDriftLayer();
             buildUI();
             saveState();
         }
@@ -2873,7 +3075,10 @@
                     beginVisualTransition(1300);
                     animateFormulaInfo();
                 } else {
+                    state.isPlaying = true;
+                    state.startTime = Date.now();
                     audio.play(state.active);
+                    syncDriftLayer();
                 }
             } else activate(SECTIONS.spacetime.formulas[0]);
         };
@@ -3007,38 +3212,190 @@
             else if (sys.addListener) sys.addListener(change);
         })();
 
+        const GEN_MODE_INFO = {
+            eno:    { name: 'Ambient (Eno)',  glyph: '∞', color: '#facc15', hint: 'Asynchronous drifting cloud layers' },
+            euclid: { name: 'Euclidean',      glyph: '◴', color: '#00d9ff', hint: 'Geometric polyrhythms · Bjorklund' },
+            chaos:  { name: 'Chaos',          glyph: '@', color: '#ff4d88', hint: 'Fluid melodies · Lorenz attractor' },
+            phi:    { name: 'Phi',            glyph: 'Φ', color: '#fb923c', hint: 'Recursive golden-ratio timing' },
+            cell:   { name: 'Cellular',       glyph: '▦', color: '#4ade80', hint: 'Rule 30 evolving arpeggios' },
+            turing: { name: 'Turing Machine', glyph: '⊞', color: '#2dd4bf', hint: 'Shift register · Thermal = drift / lock' },
+            markov: { name: 'Markov Chain',   glyph: '⇄', color: '#c084fc', hint: 'Weighted transitions · Thermal = gravity / leap' }
+        };
+        const GEN_MODES = ['off', 'eno', 'euclid', 'chaos', 'phi', 'cell', 'turing', 'markov'];
+        const GEN_MODE_NAMES = Object.assign({ off: 'Silent' }, Object.fromEntries(Object.entries(GEN_MODE_INFO).map(([id, m]) => [id, m.name])));
+        const MODE_GROUPS = [
+            { title: 'Ambient & Stochastic', modes: ['eno', 'chaos', 'markov'] },
+            { title: 'Deterministic', modes: ['euclid', 'phi'] },
+            { title: 'Evolutionary', modes: ['cell', 'turing'] }
+        ];
+
+        function effectiveValue(key) {
+            const base = key === 'tune' ? state.tuning : state[key];
+            const off = (audio && audio.mod) ? (audio.mod[key] || 0) : 0;
+            const v = base + off;
+            return key === 'tune' ? v : Math.max(0, Math.min(1, v));
+        }
+
+        /* ---- Perlin Drift modulation layer ---- */
+        let driftTimer = null;
+        function perlin1D(x, seed) {
+            const xi = Math.floor(x);
+            const xf = x - xi;
+            const u = xf * xf * (3 - 2 * xf);
+            const hash = (n) => {
+                const s = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453123;
+                return (s - Math.floor(s)) * 2 - 1;
+            };
+            const a = hash(xi);
+            const b = hash(xi + 1);
+            return a + (b - a) * u;
+        }
+        function driftStep() {
+            if (!audio || !audio.mod) return;
+            if (!state.drift) {
+                audio.mod.temperature = 0; audio.mod.polarity = 0; audio.mod.density = 0; audio.mod.tune = 0;
+                return;
+            }
+            const t = (performance.now() / 1000) * 0.045;
+            audio.mod.temperature = perlin1D(t, 1.7) * 0.14;
+            audio.mod.polarity = perlin1D(t + 31, 4.2) * 0.16;
+            audio.mod.density = perlin1D(t + 67, 8.9) * 0.12;
+            audio.mod.tune = perlin1D(t + 103, 12.3) * 0.18;
+        }
+        function syncDriftLayer() {
+            const wanted = state.drift && state.isPlaying && audio.init;
+            if (wanted) {
+                if (!driftTimer) {
+                    driftTimer = setInterval(() => {
+                        driftStep();
+                        if (audio.init) audio.sync();
+                    }, 250);
+                    driftStep();
+                    if (audio.init) audio.sync();
+                }
+            } else {
+                if (driftTimer) { clearInterval(driftTimer); driftTimer = null; }
+                if (audio.mod && (audio.mod.temperature || audio.mod.polarity || audio.mod.density || audio.mod.tune)) {
+                    audio.mod.temperature = 0; audio.mod.polarity = 0; audio.mod.density = 0; audio.mod.tune = 0;
+                    if (audio.init) audio.sync();
+                }
+            }
+        }
+
         const genBtn = document.getElementById('gen-mode-btn');
-        const genModes = ['off', 'eno', 'euclid', 'chaos', 'phi', 'cell'];
-        const genIcons = ['○', '∞', '◴', '@', 'Φ', '▦'];
+        const genPicker = document.getElementById('gen-picker');
+        const genPickerBackdrop = document.getElementById('gen-picker-backdrop');
+        const genPickerBody = document.getElementById('gen-picker-body');
+        let genPickerOpen = false;
 
         function updateGenBtnUI() {
-            const currentIdx = genModes.indexOf(state.genMode);
-            genBtn.querySelector('span').textContent = genIcons[currentIdx];
-            genBtn.className = "gen-pill";
-            genBtn.setAttribute('aria-label', 'Generative mode: ' + state.genMode);
+            const info = GEN_MODE_INFO[state.genMode];
+            genBtn.querySelector('span').textContent = info ? info.glyph : '○';
+            genBtn.className = 'gen-pill' + (state.genMode !== 'off' && info ? ' gen-' + state.genMode : '') + (state.drift ? ' drift-on' : '');
+            const modeName = GEN_MODE_NAMES[state.genMode] || state.genMode;
+            genBtn.setAttribute('aria-label', 'Generative mode: ' + modeName + (state.drift ? ', Perlin Drift on' : ''));
+            genBtn.title = 'Mode: ' + modeName + (state.drift ? ' · Drift on' : '') + ' — open picker';
+        }
 
-            if (state.genMode === 'eno') genBtn.classList.add('gen-eno');
-            else if (state.genMode === 'euclid') genBtn.classList.add('gen-euclid');
-            else if (state.genMode === 'chaos') genBtn.classList.add('gen-chaos');
-            else if (state.genMode === 'phi') genBtn.classList.add('gen-phi');
-            else if (state.genMode === 'cell') genBtn.classList.add('gen-cell');
+        function renderGenPicker() {
+            if (!genPickerBody) return;
+            let html = '';
+            MODE_GROUPS.forEach(group => {
+                html += `<div class="gen-group-title">${group.title}</div>`;
+                group.modes.forEach(id => {
+                    const m = GEN_MODE_INFO[id];
+                    const active = state.genMode === id;
+                    html += `<button class="gen-opt" type="button" data-mode="${id}" aria-pressed="${active}" style="--opt-color:${m.color}">
+                        <span class="g-glyph" aria-hidden="true">${m.glyph}</span>
+                        <span class="g-text"><span class="g-name">${m.name}</span><span class="g-hint">${m.hint}</span></span>
+                        ${active ? '<span class="g-check" aria-hidden="true">✓</span>' : ''}
+                    </button>`;
+                });
+            });
+            html += `<div class="gen-group-title">Modulation layer</div>`;
+            html += `<button class="gen-opt is-drift" type="button" data-drift-toggle aria-pressed="${!!state.drift}">
+                <span class="g-glyph" aria-hidden="true">≈</span>
+                <span class="g-text"><span class="g-name">Perlin Drift</span><span class="g-hint">Slowly moves Thermal, Polarity, Density &amp; Tune over any mode</span></span>
+                <span class="g-check" aria-hidden="true">${state.drift ? 'ON' : 'OFF'}</span>
+            </button>`;
+            html += `<div class="gen-group-title">Off</div>`;
+            html += `<button class="gen-opt is-off" type="button" data-mode="off" aria-pressed="${state.genMode === 'off'}">
+                <span class="g-glyph" aria-hidden="true">○</span>
+                <span class="g-text"><span class="g-name">Silent</span><span class="g-hint">No generative layer — formula only</span></span>
+                ${state.genMode === 'off' ? '<span class="g-check" aria-hidden="true">✓</span>' : ''}
+            </button>`;
+            genPickerBody.innerHTML = html;
+
+            genPickerBody.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setGenMode(btn.dataset.mode);
+                    closeGenPicker(true);
+                });
+            });
+            const driftBtn = genPickerBody.querySelector('[data-drift-toggle]');
+            if (driftBtn) driftBtn.addEventListener('click', () => {
+                setDriftEnabled(!state.drift);
+                if (genPickerOpen) {
+                    const again = genPickerBody.querySelector('[data-drift-toggle]');
+                    if (again) again.focus();
+                }
+            });
+        }
+
+        function openGenPicker() {
+            if (!genPicker) return;
+            renderGenPicker();
+            genPickerOpen = true;
+            genPicker.hidden = false;
+            genPickerBackdrop.hidden = false;
+            genBtn.setAttribute('aria-expanded', 'true');
+            setTimeout(() => {
+                if (!genPickerOpen) return;
+                const target = genPicker.querySelector('.gen-opt[aria-pressed="true"]') || genPicker.querySelector('.gen-opt');
+                if (target) target.focus();
+            }, 40);
+        }
+
+        function closeGenPicker(restoreFocus) {
+            if (!genPickerOpen) return;
+            genPickerOpen = false;
+            genPicker.hidden = true;
+            genPickerBackdrop.hidden = true;
+            genBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) genBtn.focus();
+        }
+
+        function setGenMode(mode) {
+            if (mode !== 'off' && !GEN_MODE_INFO[mode]) return;
+            state.genMode = mode;
+            updateGenBtnUI();
+            announce('Generative mode: ' + (GEN_MODE_NAMES[mode] || mode));
+            saveState();
+            if (state.isPlaying) audio.setGenMode(mode);
+        }
+
+        function setDriftEnabled(on, opts) {
+            state.drift = !!on;
+            updateGenBtnUI();
+            if (genPickerOpen) renderGenPicker();
+            syncDriftLayer();
+            if (!opts || !opts.silent) {
+                announce('Perlin Drift ' + (state.drift ? 'on' : 'off'));
+                showToast('Perlin Drift ' + (state.drift ? 'on' : 'off') + (state.drift && !state.isPlaying ? ' · starts with ENGAGE' : ''));
+            }
+            saveState();
         }
 
         updateGenBtnUI();
-
         genBtn.onclick = function() {
-            const currentIdx = genModes.indexOf(state.genMode);
-            const nextIdx = (currentIdx + 1) % genModes.length;
-
-            state.genMode = genModes[nextIdx];
-            updateGenBtnUI();
-            announce('Generative mode: ' + (SESSION_MODE_NAMES[state.genMode] || state.genMode));
-            saveState();
-
-            if (state.isPlaying) {
-                audio.setGenMode(state.genMode);
-            }
+            if (genPickerOpen) closeGenPicker(true);
+            else openGenPicker();
         };
+        if (genPickerBackdrop) genPickerBackdrop.addEventListener('click', () => closeGenPicker(true));
+        document.getElementById('gen-picker-close').addEventListener('click', () => closeGenPicker(true));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && genPickerOpen) { e.stopPropagation(); closeGenPicker(true); }
+        }, true);
 
         document.getElementById('fullscreen-btn').onclick = () => {
             const el = mainCanvas.parentElement;
@@ -3130,7 +3487,7 @@
         function presetSub(state) {
             const f = state.activeId ? allFormulas.find(x => x.id === state.activeId) : null;
             const name = f ? f.name : 'No formula';
-            const modeNames = { off: 'Silent', eno: 'Ambient', euclid: 'Euclidean', chaos: 'Chaos', phi: 'Phi', cell: 'Cellular' };
+            const modeNames = GEN_MODE_NAMES;
             return `${name} · ${modeNames[state.genMode] || 'Ambient'}`;
         }
 
@@ -3848,7 +4205,8 @@
             }
         };
         const INTENT_ORDER = ['meditation', 'awareness', 'calm', 'timed', 'random'];
-        const SESSION_MODE_NAMES = { off: 'Silent', eno: 'Ambient', euclid: 'Euclidean', chaos: 'Chaos', phi: 'Phi', cell: 'Cellular' };
+        const MODE_NAMES = GEN_MODE_NAMES;
+        const SESSION_MODE_NAMES = MODE_NAMES;
         const SESSION_BTN_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/></svg>';
 
         let activeSession = null;
@@ -3895,7 +4253,7 @@
         function rollRandomRecipe() {
             const pool = allFormulas.filter(f => !state.active || f.id !== state.active.id);
             const f = pool[Math.floor(Math.random() * pool.length)] || allFormulas[0];
-            const modes = ['eno', 'euclid', 'chaos', 'phi', 'cell'];
+            const modes = ['eno', 'euclid', 'chaos', 'phi', 'cell', 'turing', 'markov'];
             const rng = (a, b) => +(a + Math.random() * (b - a)).toFixed(2);
             const tunes = [0, 0, 0, -2, -1, 1, 2];
             return {
@@ -3943,6 +4301,7 @@
             audio.kill(audio.layers.A); audio.kill(audio.layers.B);
             audio.setGenMode('off');
             restoreMasterGain();
+            syncDriftLayer();
             vizFadeStart = 0;
             document.getElementById('viz-title').textContent = title || 'Field Nullified';
             document.getElementById('viz-formula').textContent = 'λ = select_node';
@@ -4262,11 +4621,21 @@
             }
 
             const t = e.target;
-            if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            if (e.key === '?') {
                 const tag = t && t.tagName;
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
                 e.preventDefault();
+                if (genPickerOpen) closeGenPicker(true);
                 if (modal.classList.contains('modal-closed')) openModal('about');
+                return;
+            }
+            if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                const tag = t && t.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+                if (!modal.classList.contains('modal-closed')) return;
+                e.preventDefault();
+                if (genPickerOpen) closeGenPicker(true);
+                else openGenPicker();
                 return;
             }
             const onInteractive = t && t.closest && t.closest('input, textarea, select, button, [role="button"], [tabindex]');
@@ -4307,7 +4676,8 @@
 
             const clamp01 = (n) => Math.max(0, Math.min(1, n));
             state.currentSec  = typeof blob.currentSec === 'string' && SECTIONS[blob.currentSec] ? blob.currentSec : 'spacetime';
-            state.genMode     = typeof blob.genMode === 'string' && ['off','eno','euclid','chaos','phi','cell'].includes(blob.genMode) ? blob.genMode : 'eno';
+            state.genMode     = typeof blob.genMode === 'string' && GEN_MODES.includes(blob.genMode) ? blob.genMode : 'eno';
+            state.drift       = !!blob.drift;
             state.tuning      = Number.isFinite(blob.tuning) ? Math.round(blob.tuning) : 0;
             state.volume      = Number.isFinite(blob.volume) ? clamp01(blob.volume) : 0.7;
             state.temperature = Number.isFinite(blob.temperature) ? clamp01(blob.temperature) : 0.5;
@@ -4334,6 +4704,7 @@
             if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
 
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
+            if (typeof syncDriftLayer === 'function') syncDriftLayer();
 
             if (typeof blob.activeId === 'string' && blob.activeId) {
                 const f = allFormulas.find(x => x.id === blob.activeId);

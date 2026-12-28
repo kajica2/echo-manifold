@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "ECHO · Harmonic Manifold 5.0 — standalone generative audio engine. 30 formulas across 9 sections, 5 generative modes (Eno/Euclid/Chaos/Phi/Cellular), 5 intent sessions, MP3/WAV export. WebAudio only, no media library.",
+  "description": "ECHO · Harmonic Manifold 5.0 — standalone generative audio engine. 30 formulas across 9 sections, 7 generative modes (Eno/Euclid/Chaos/Phi/Cellular/Turing/Markov) plus Perlin Drift, 5 intent sessions, MP3/WAV export. WebAudio only, no media library.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

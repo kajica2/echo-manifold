@@ -57,7 +57,7 @@ export default defineConfig({
         id: '/echo-manifold/',
         name: 'ECHO · Harmonic Manifold',
         short_name: 'ECHO',
-        description: 'A generative audio engine — 30 formulas, 5 modes, 5 intent sessions and one-tap MP3/WAV export. WebAudio only, offline-capable.',
+        description: 'A generative audio engine — 30 formulas, 7 modes + Perlin Drift, 5 intent sessions and one-tap MP3/WAV export. WebAudio only, offline-capable.',
         start_url: '/echo-manifold/',
         scope: '/echo-manifold/',
         display: 'standalone',

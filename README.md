@@ -12,12 +12,17 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
 - **30 formulas** across 9 sections (Spacetime, Cosmic Scale, Genesis,
   Quantum Field, Tesla Manifold, Vortex Ecology, Fundamental Flux, Harmonic
   Laws, The Omega)
-- **5 generative modes** layered on top of any active formula:
+- **7 generative modes** layered on top of any active formula, chosen from a
+  grouped mode picker (`M`):
   - **∞ Ambient (Eno)** — asynchronous drifting cloud layers
   - **◴ Euclidean** — geometric polyrhythms (Bjorklund algorithm)
   - **@ Chaos** — fluid melodies driven by the Lorenz attractor
   - **Φ Phi** — recursive timing based on the golden ratio
   - **▦ Cellular** — evolving arpeggios using Rule 30 automata
+  - **⊞ Turing Machine** — 16-bit shift register; Thermal sets drift / lock
+  - **⇄ Markov Chain** — weighted scale transitions; Thermal sets gravity / leap
+- **Perlin Drift modulation layer** — smooth 1-D noise that slowly moves
+  Thermal, Polarity, Density and Tune over any mode; toggle it in the picker
 - **Intent sessions** — one-tap presets that pick formula, mode and macros for
   you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
   fading) and Random. Sessions pin the formula, keep the screen awake, and

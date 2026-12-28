@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Why ECHO · Harmonic Manifold 5.0</title>
-<meta name="description" content="ECHO turns math into audio in your browser. 30 formulas, 5 generative modes, zero samples, zero installs — record straight to MP3 or WAV. Here's why that's worth your next five minutes.">
+<meta name="description" content="ECHO turns math into audio in your browser. 30 formulas, 7 generative modes + Perlin Drift, zero samples, zero installs — record straight to MP3 or WAV. Here's why that's worth your next five minutes.">
 <meta name="theme-color" content="#05050a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ECHO · Harmonic Manifold">
 <meta property="og:title" content="Why ECHO · Harmonic Manifold 5.0">
-<meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
+<meta property="og:description" content="A generative audio engine in one browser tab — 30 formulas, 7 modes + Perlin Drift, intent sessions and one-click MP3/WAV export. No samples, no installs, free and offline-capable.">
 <meta property="og:url" content="https://kajica2.github.io/echo-manifold/why.html">
 <meta property="og:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="ECHO Harmonic Manifold — generative audio engine landing page">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Why ECHO · Harmonic Manifold 5.0">
-<meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 5 modes, intent sessions and one-click MP3/WAV export.">
+<meta name="twitter:description" content="A generative audio engine in one browser tab — 30 formulas, 7 modes + Perlin Drift, intent sessions and one-click MP3/WAV export.">
 <meta name="twitter:image" content="https://kajica2.github.io/echo-manifold/marketing/og-image.png">
 <script>
     // Theme bootstrap — share the app's preference, fall back to system, avoid flash.
@@ -372,7 +372,7 @@
     }
 
     /* ---- Modes ---- */
-    .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 1000px) { .modes { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
     .mode {
@@ -708,7 +708,7 @@
             <div>
                 <span class="eyebrow"><i></i>Aetheric Manifold · Quantum Resonance Engine</span>
                 <h1>Sound that never<br>plays the same<br><span class="grad-text">way twice.</span></h1>
-                <p class="lead">ECHO turns mathematics into music in your browser. Thirty formulas, five generative modes and a living visualizer — synthesized live from pure WebAudio. No samples. No installs. No account.</p>
+                <p class="lead">ECHO turns mathematics into music in your browser. Thirty formulas, seven generative modes, a Perlin drift layer and a living visualizer — synthesized live from pure WebAudio. No samples. No installs. No account.</p>
                 <div class="hero-cta">
                     <a class="btn btn-primary" href="./">Launch the engine <span class="arrow">→</span></a>
                     <a class="btn btn-ghost" href="#why">Why it's useful</a>
@@ -781,8 +781,8 @@
                 <article class="card span-3 accent-violet reveal">
                     <div class="ico" aria-hidden="true">∞</div>
                     <h3>Material that never loops</h3>
-                    <p>Layer any of five generative engines over the active formula — drifting Eno-style clouds, Euclidean polyrhythms, Lorenz-attractor melodies, golden-ratio timing or Rule 30 cellular arpeggios. Every take is different.</p>
-                    <span class="tag">5 modes · endless variations</span>
+                    <p>Layer any of seven generative engines over the active formula — drifting Eno clouds, Euclidean polyrhythms, Lorenz-attractor chaos, golden-ratio timing, Rule 30 arpeggios, a lockable Turing shift register or a gravity-pulled Markov chain. Every take is different.</p>
+                    <span class="tag">7 modes + Perlin Drift · endless variations</span>
                 </article>
 
                 <article class="card span-2 accent-pink reveal">
@@ -871,8 +871,8 @@
                 </article>
                 <article class="step reveal">
                     <h3>Layer a generative mode</h3>
-                    <p>Cycle the mode pill to add an autonomous engine on top: Eno clouds, Euclidean rhythm, chaos melody, Phi timing or cellular arpeggios. The engine composes while you listen.</p>
-                    <span class="hint">5 modes · one pill</span>
+                    <p>Open the mode picker (or press M) to add an autonomous engine on top: Eno clouds, Euclidean rhythm, chaos melody, Phi timing, cellular arpeggios, a Turing machine or a Markov chain — and toggle Perlin Drift to move the macros for you. The engine composes while you listen.</p>
+                    <span class="hint">7 modes + drift · one picker</span>
                 </article>
                 <article class="step reveal">
                     <h3>Record &amp; keep it</h3>
@@ -888,8 +888,8 @@
         <div class="wrap">
             <div class="section-head reveal">
                 <p class="kicker">04 — Generative modes</p>
-                <h2>Five engines that compose for you.</h2>
-                <p class="lead">A formula is the voice. A mode is the player. Stack any mode on any formula and the output becomes a small, self-running composition — and every switch crossfades the sound and the picture so the room never goes silent.</p>
+                <h2>Seven engines that compose for you.</h2>
+                <p class="lead">A formula is the voice. A mode is the player — grouped by character in the mode picker. Stack any mode on any formula and the output becomes a small, self-running composition; every switch crossfades the sound and the picture so the room never goes silent.</p>
             </div>
             <div class="modes">
                 <article class="mode reveal" style="--mc:#00d9ff">
@@ -921,6 +921,24 @@
                     <div class="name">Cellular</div>
                     <p>Evolving arpeggios grown from Rule 30 automata — patterns that reproduce, mutate and die out on their own.</p>
                     <span class="algo">Rule 30 automata</span>
+                </article>
+                <article class="mode reveal" style="--mc:#2dd4bf">
+                    <div class="glyph" aria-hidden="true">⊞</div>
+                    <div class="name">Turing Machine</div>
+                    <p>A 16-bit shift register that locks into a repeating loop or keeps mutating — Thermal sets how often a bit is rewritten.</p>
+                    <span class="algo">Shift register · Thermal = drift</span>
+                </article>
+                <article class="mode reveal" style="--mc:#c084fc">
+                    <div class="glyph" aria-hidden="true">⇄</div>
+                    <div class="name">Markov Chain</div>
+                    <p>Weighted scale-degree transitions with a gentle pull back toward the tonic — melodic memory without looping.</p>
+                    <span class="algo">Transition matrix · Thermal = gravity</span>
+                </article>
+                <article class="mode reveal" style="--mc:#60a5fa">
+                    <div class="glyph" aria-hidden="true">≈</div>
+                    <div class="name">Perlin Drift</div>
+                    <p>A smooth noise modulation layer that slowly moves Thermal, Polarity, Density and Tune over any mode. Toggle it in the picker.</p>
+                    <span class="algo">Modulation layer · works with any mode</span>
                 </article>
             </div>
         </div>
