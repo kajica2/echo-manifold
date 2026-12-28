@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ECHO · Harmonic Manifold 5.0</title>
-    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 7 generative modes (Eno/Euclid/Chaos/Phi/Cellular/Turing/Markov) plus Perlin Drift, 5 intent sessions, smooth crossfades and one-tap MP3/WAV export. Standalone audio-reactive engine, no library required.">
+    <meta name="description" content="ECHO · Aetheric Manifold. Quantum Resonance Engine v5.0 — 30 generative formulas across 9 sections, 7 generative modes (Eno/Euclid/Chaos/Phi/Cellular/Turing/Markov) plus Perlin Drift, 10 intent sessions including 5 improvisation creative-flow modes, smooth crossfades and one-tap MP3/WAV export. Standalone audio-reactive engine, no library required.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ECHO · Harmonic Manifold">
     <meta property="og:title" content="ECHO · Harmonic Manifold 5.0">
@@ -429,8 +429,8 @@
             border: 1px solid var(--card-border); background: var(--card-bg);
             transition: border-color 0.25s var(--ease-out), transform 0.4s var(--ease-spring), box-shadow 0.3s;
         }
-        .intent-card--random { grid-column: 1 / -1; }
-        @media (max-width: 639px) { .intent-card--random { grid-column: auto; } }
+        .intent-card--random, .intent-card--wide { grid-column: 1 / -1; }
+        @media (max-width: 639px) { .intent-card--random, .intent-card--wide { grid-column: auto; } }
         .intent-card:hover {
             border-color: color-mix(in srgb, var(--i-color, var(--cyan)) 50%, transparent);
             transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.25);
@@ -478,6 +478,25 @@
             font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint);
         }
         .intent-meta span { border: 1px solid var(--hairline-soft); border-radius: 999px; padding: 3px 8px; }
+        .intent-practice {
+            display: block; margin-top: 10px; padding-top: 9px;
+            border-top: 1px dashed var(--hairline-soft);
+            font-size: 10.5px; line-height: 1.65; color: var(--text-dim);
+        }
+        .intent-practice b {
+            font-family: var(--font-mono); font-size: 7.5px; font-weight: 500;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--i-color, var(--cyan)); margin-right: 6px;
+        }
+        .session-group-head {
+            grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px;
+            margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--hairline);
+        }
+        .session-group-title {
+            font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.26em;
+            text-transform: uppercase; color: var(--cyan);
+        }
+        .session-group-sub { font-size: 11px; line-height: 1.65; color: var(--text-faint); max-width: 62ch; }
         .intent-durations {
             display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding-top: 12px;
             border-top: 1px solid var(--hairline-soft); position: relative; z-index: 1;
@@ -1128,6 +1147,55 @@
         .export-progress.show { display: block; }
         .export-progress-bar { height: 100%; background: var(--cyan); width: 0%; transition: width 0.1s linear; box-shadow: 0 0 8px var(--cyan); }
 
+        /* ---- DDSP VST bridge panel ---- */
+        .ddsp-status-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 14px 0 12px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--card-bg); }
+        .ddsp-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text-faint); }
+        .ddsp-dot.online { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.18), 0 0 10px rgba(74,222,128,0.55); }
+        .ddsp-dot.warn { background: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,0.16); }
+        .ddsp-dot.offline { background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,0.16); }
+        .ddsp-status { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); line-height: 1.5; }
+        .ddsp-status.warn { color: #facc15; }
+        .ddsp-status.ok { color: #4ade80; }
+        .ddsp-status.rec { color: var(--cyan); }
+        .ddsp-help { margin: 0 0 14px; padding: 14px; border: 1px dashed var(--ctl-border); border-radius: 14px; background: var(--ctl-bg); }
+        .ddsp-cmd { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+        .ddsp-cmd code { flex: 1; min-width: 0; overflow-x: auto; font-family: var(--font-mono); font-size: 10px; color: var(--text); white-space: nowrap; scrollbar-width: none; }
+        .ddsp-cmd code::-webkit-scrollbar { display: none; }
+        .ddsp-models { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+        .ddsp-model { padding: 7px 12px; font-size: 9px; letter-spacing: 0.12em; }
+        .ddsp-sliders { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+        @media (min-width: 560px) { .ddsp-sliders { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+        .ddsp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .ddsp-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .ddsp-field label { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
+        .ddsp-field output { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: var(--text-dim); }
+        .ddsp-field input[type="range"] { width: 100%; min-width: 0; accent-color: var(--cyan); cursor: pointer; height: 18px; margin: 0; }
+        .ddsp-field input[type="range"]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+        .ddsp-more { margin: 0 0 16px; border-top: 1px solid var(--keyline); padding-top: 10px; }
+        .ddsp-more summary { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-faint); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+        .ddsp-more summary::-webkit-details-marker { display: none; }
+        .ddsp-more summary::before { content: '+'; color: var(--cyan); font-size: 11px; line-height: 1; }
+        .ddsp-more[open] summary::before { content: '−'; }
+        .ddsp-more summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+        .ddsp-more .ddsp-sliders { margin-top: 12px; }
+        .ddsp-note { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.1em; color: var(--text-faint); line-height: 1.7; margin: 12px 0 0; }
+        .ddsp-busy { opacity: 0.6; pointer-events: none; }
+        #ddsp-model-section[hidden], #ddsp-shape-section[hidden], .ddsp-field[hidden] { display: none; }
+        .ddsp-select { width: 100%; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; cursor: pointer; outline: none; }
+        .ddsp-select:hover { border-color: var(--ctl-border-hover); background: var(--ctl-bg-hover); }
+        .ddsp-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .ddsp-select:disabled { opacity: 0.55; cursor: not-allowed; }
+        .ddsp-engine-meta { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); margin: 8px 2px 0; min-height: 12px; }
+        .ddsp-detected-wrap { max-height: 190px; overflow-y: auto; margin-top: 12px; padding-right: 4px; }
+        .ddsp-detected-group { margin-bottom: 14px; }
+        .ddsp-detected-title { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; }
+        .ddsp-detected-list { display: flex; flex-wrap: wrap; gap: 5px; }
+        .ddsp-detected-item { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--ctl-bg); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--text-dim); }
+        .ddsp-detected-item b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+        .ddsp-detected-item em { font-style: normal; font-size: 7px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); flex: none; }
+        .ddsp-detected-item.is-ddsp em { color: #4ade80; }
+        .ddsp-detected-item.is-ghost { opacity: 0.7; }
+
         /* ---- Toast ---- */
         .toast {
             position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
@@ -1304,11 +1372,12 @@
                 <button class="sheet-tab" role="tab" data-tab="sessions" id="tab-sessions" aria-selected="true" aria-controls="pane-sessions">Sessions</button>
                 <button class="sheet-tab" role="tab" data-tab="presets" id="tab-presets" aria-selected="false" aria-controls="pane-presets" tabindex="-1">Presets</button>
                 <button class="sheet-tab" role="tab" data-tab="export" id="tab-export" aria-selected="false" aria-controls="pane-export" tabindex="-1">Export</button>
+                <button class="sheet-tab" role="tab" data-tab="ddsp" id="tab-ddsp" aria-selected="false" aria-controls="pane-ddsp" tabindex="-1">DDSP</button>
             </div>
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
                     <p class="sheet-p">Welcome to the APTFS Universe. This engine uses real-time math to generate audio and visuals. It's basically a synthesizer for the laws of physics.</p>
-                    <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session or Random — and the engine tunes the formula, mode and macros for you. Changing formulas crossfades the sound and visuals smoothly.</p>
+                    <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session, Random, or one of the five Improvisation creative-flow modes (Listen, Pulse, Weave, Drift, Surge) — and the engine tunes the formula, mode and macros for you. Changing formulas crossfades the sound and visuals smoothly.</p>
                     <p class="sheet-p"><a href="why.html" style="color:var(--cyan); text-decoration:underline; text-underline-offset:3px;">Why ECHO? Read the field guide →</a></p>
                     <div class="sheet-bloc">
                         <div>
@@ -1368,7 +1437,58 @@
                     </div>
                     <div class="export-status" id="export-status"></div>
                     <div class="export-progress" id="export-progress"><div class="export-progress-bar" id="export-progress-bar"></div></div>
-                    <button id="export-btn" class="ibtn-mini accent" type="button">Record &amp; Download</button>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <button id="export-btn" class="ibtn-mini accent" type="button">Record &amp; Download</button>
+                        <button id="ddsp-open-link" class="ibtn-mini" type="button">DDSP VST render →</button>
+                    </div>
+                </div>
+                <div class="sheet-pane" id="pane-ddsp" data-pane="ddsp" role="tabpanel" aria-labelledby="tab-ddsp" hidden>
+                    <p class="sheet-p">Neural timbre transfer and instrument playback through Magenta's <strong>DDSP-VST</strong> and other Audio Units auto-detected on this Mac. DDSP Effect captures a short slice of the live engine and transforms its timbre; DDSP Synth and other detected instruments play an auto-generated phrase. The processed 44.1 kHz 16-bit stereo WAV downloads automatically. Rendering runs in real time.</p>
+                    <div class="ddsp-status-row">
+                        <span class="ddsp-dot" id="ddsp-dot" aria-hidden="true"></span>
+                        <span id="ddsp-status" class="ddsp-status" role="status" aria-live="polite">Checking for local bridge…</span>
+                        <button id="ddsp-recheck" class="ibtn-mini" type="button">Recheck</button>
+                    </div>
+                    <div class="ddsp-help" id="ddsp-help" hidden>
+                        <p class="sheet-p" style="margin-bottom:10px;">Start the local bridge in a terminal, then press Recheck:</p>
+                        <div class="ddsp-cmd">
+                            <code id="ddsp-cmd-text">python3 scripts/ddsp_bridge.py</code>
+                            <button id="ddsp-copy-cmd" class="ibtn-mini" type="button">Copy</button>
+                        </div>
+                        <p class="sheet-p" style="margin:10px 0 0;">Requires macOS and Xcode Command Line Tools. The bridge hosts Audio Units installed on this Mac — install Magenta DDSP-VST (DDSP Effect / DDSP Synth) for neural timbre transfer. Browsers can't load VST/AU plugins directly, so the bridge hosts them locally.</p>
+                    </div>
+                    <div id="ddsp-controls">
+                        <div class="preset-section-head" style="margin-top: 18px;">Engine</div>
+                        <select id="ddsp-engine" class="ddsp-select" aria-label="Detected VST / Audio Unit engine"></select>
+                        <div class="ddsp-engine-meta" id="ddsp-engine-meta"></div>
+                        <div id="ddsp-model-section">
+                            <div class="preset-section-head" style="margin-top: 18px;">Timbre model</div>
+                            <div class="ddsp-models" id="ddsp-models" role="radiogroup" aria-label="DDSP timbre model"></div>
+                        </div>
+                        <div id="ddsp-shape-section">
+                            <div class="preset-section-head" style="margin-top: 18px;">Shape</div>
+                            <div class="ddsp-sliders" id="ddsp-primary-sliders"></div>
+                            <details class="ddsp-more" id="ddsp-more">
+                                <summary>More controls</summary>
+                                <div class="ddsp-sliders" id="ddsp-advanced-sliders"></div>
+                            </details>
+                        </div>
+                        <div class="preset-section-head" style="margin-top: 18px;" id="ddsp-length-heading">Capture length</div>
+                        <div class="export-pills" role="radiogroup" aria-label="DDSP render length">
+                            <button class="export-pill ddsp-length" type="button" role="radio" data-ddsp-length="5" aria-checked="true">5s</button>
+                            <button class="export-pill ddsp-length" type="button" role="radio" data-ddsp-length="10" aria-checked="false">10s</button>
+                            <button class="export-pill ddsp-length" type="button" role="radio" data-ddsp-length="20" aria-checked="false">20s</button>
+                            <button class="export-pill ddsp-length" type="button" role="radio" data-ddsp-length="30" aria-checked="false">30s</button>
+                        </div>
+                        <div class="export-status" id="ddsp-render-status" role="status" aria-live="polite"></div>
+                        <div class="export-progress" id="ddsp-progress"><div class="export-progress-bar" id="ddsp-progress-bar"></div></div>
+                        <button id="ddsp-render-btn" class="ibtn-mini accent" type="button">Capture &amp; Render with DDSP</button>
+                        <p class="ddsp-note" id="ddsp-engine-note">Tip: DDSP Effect responds best to clear, pitched, mostly monophonic input. If the result is quiet or noisy, try another timbre model or adjust Pitch Shift. Output gain defaults to −3 dB to leave headroom.</p>
+                        <details class="ddsp-more" id="ddsp-detected">
+                            <summary id="ddsp-detected-summary">Detected VST / AU plugins on this Mac</summary>
+                            <div class="ddsp-detected-wrap" id="ddsp-detected-list"></div>
+                        </details>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3658,6 +3778,7 @@
                 panes.forEach(p => p.toggleAttribute('hidden', p.dataset.pane !== name));
                 if (name === 'presets') renderPresetPane();
                 if (name === 'sessions') renderSessionPane();
+                if (name === 'ddsp') refreshDdspHealth();
             }
             window.activateSheetTab = activateTab;
             // Reset to About when the info button opens the sheet
@@ -3885,6 +4006,10 @@
                 setExportStatus('Stop the active MP3 recording first', 'warn');
                 return;
             }
+            if (ddspBusy) {
+                setExportStatus('DDSP render in progress — wait for it to finish', 'warn');
+                return;
+            }
 
             if (!audio.ctx || !audio.master) {
                 setExportStatus('Audio context not ready — open the app and engage first', 'warn');
@@ -4054,6 +4179,7 @@
         async function startLiveRec() {
             if (recRecorder || recBusy) return;
             if (exportRecorder) { showToast('Export recording in progress'); return; }
+            if (ddspBusy) { showToast('DDSP render in progress'); return; }
             if (!audio.ctx || !audio.master) { showToast('Audio not ready — press ENGAGE first'); return; }
             if (!state.isPlaying) { showToast('Engine is silent — press ENGAGE first'); return; }
 
@@ -4155,6 +4281,702 @@
             });
         })();
 
+        /* ---- DDSP VST bridge (local macOS Audio Unit host) ----
+           Browsers can't load native VST/AU plugins. The optional local bridge
+           (scripts/ddsp_bridge.py) auto-detects installed Audio Unit instruments
+           and DDSP models, hosts them in real time on this Mac, and returns the
+           rendered WAV. ECHO captures live output for DDSP Effect (timbre
+           transfer) or plays a generated pentatonic phrase into instruments. */
+        const DDSP_SETTINGS_KEY = 'echo-ddsp-settings';
+        const DDSP_BRIDGE_KEY = 'echo-ddsp-bridge-url';
+        const DDSP_MODELS_FALLBACK = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
+        const DDSP_LENGTHS = [5, 10, 20, 30];
+        const DDSP_DEFAULTS = {
+            engine: 'DDSP Effect', model: 'Flute', length: 5,
+            harmonics: 100, noise: 100, pitch_shift: 0, reverb_wet: 0, reverb_size: 40,
+            reverb_damp: 10, input_pitch: 0, input_gain: 0, output_gain: -3,
+            attack: 0.1, decay: 0.1, sustain: 100, release: 1.2
+        };
+        const DDSP_PRIMARY_FIELDS = [
+            { key: 'harmonics', label: 'Harmonics', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'noise', label: 'Noise', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'pitch_shift', label: 'Pitch Shift', min: -24, max: 24, step: 1, unit: ' st' },
+            { key: 'reverb_wet', label: 'Reverb Mix', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'reverb_size', label: 'Reverb Size', min: 0, max: 100, step: 1, unit: '%' }
+        ];
+        const DDSP_ADVANCED_FIELDS = [
+            { key: 'reverb_damp', label: 'Reverb Damp', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'output_gain', label: 'Output Gain', min: -60, max: 0, step: 1, unit: ' dB' },
+            { key: 'input_pitch', label: 'Input Pitch', min: -50, max: 50, step: 1, unit: '' },
+            { key: 'input_gain', label: 'Input Gain', min: -50, max: 50, step: 1, unit: '' },
+            { key: 'attack', label: 'Attack', min: 0.1, max: 3, step: 0.05, unit: 's', synthOnly: true },
+            { key: 'decay', label: 'Decay', min: 0.1, max: 3, step: 0.05, unit: 's', synthOnly: true },
+            { key: 'sustain', label: 'Sustain', min: 0, max: 100, step: 1, unit: '%', synthOnly: true },
+            { key: 'release', label: 'Release', min: 0.1, max: 5, step: 0.1, unit: 's', synthOnly: true }
+        ];
+
+        function ddspNormalizeParam(key, raw) {
+            if (key === 'pitch_shift') return (raw + 24) / 48;
+            if (key === 'output_gain') return (raw + 60) / 60;
+            if (key === 'input_pitch' || key === 'input_gain') return raw / 100 + 0.5;
+            if (key === 'attack' || key === 'decay') return (raw - 0.1) / 2.9;
+            if (key === 'release') return (raw - 0.1) / 4.9;
+            return raw / 100;
+        }
+
+        function loadDdspSettings() {
+            const merged = { ...DDSP_DEFAULTS };
+            try {
+                const raw = JSON.parse(localStorage.getItem(DDSP_SETTINGS_KEY) || 'null');
+                if (raw && typeof raw === 'object') {
+                    if (typeof raw.engine === 'string' && raw.engine.trim()) merged.engine = raw.engine.slice(0, 80);
+                    if (typeof raw.model === 'string' && raw.model.trim()) merged.model = raw.model.slice(0, 60);
+                    if (DDSP_LENGTHS.includes(Number(raw.length))) merged.length = Number(raw.length);
+                    for (const [k, v] of Object.entries(DDSP_DEFAULTS)) {
+                        if (k !== 'engine' && k !== 'model' && k !== 'length' && typeof v === 'number' && typeof raw[k] === 'number' && isFinite(raw[k])) {
+                            merged[k] = raw[k];
+                        }
+                    }
+                }
+            } catch (e) {}
+            return merged;
+        }
+
+        let ddspSettings = loadDdspSettings();
+        let ddspBridgeUrl = 'http://127.0.0.1:8721';
+        try {
+            const savedUrl = localStorage.getItem(DDSP_BRIDGE_KEY);
+            if (savedUrl) ddspBridgeUrl = savedUrl.replace(/\/+$/, '');
+        } catch (e) {}
+        if (window.ECHO_DDSP_BRIDGE) ddspBridgeUrl = String(window.ECHO_DDSP_BRIDGE).replace(/\/+$/, '');
+
+        let ddspBridge = { state: 'unknown', plugin: null, models: [], engines: [], detected: null, error: '' };
+        let ddspBusy = false;
+        let ddspHealthSeq = 0;
+        let ddspRenderTimer = null;
+
+        function saveDdspSettings() {
+            try { localStorage.setItem(DDSP_SETTINGS_KEY, JSON.stringify(ddspSettings)); } catch (e) {}
+        }
+
+        function ddspFormatValue(field, value) {
+            if (field.key === 'attack' || field.key === 'decay' || field.key === 'release') {
+                return Number(value).toFixed(2) + ' s';
+            }
+            return `${value}${field.unit || ''}`;
+        }
+
+        function createDdspField(field, container) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ddsp-field';
+            wrap.dataset.ddspKey = field.key;
+            wrap.dataset.synthOnly = field.synthOnly ? 'true' : 'false';
+            const head = document.createElement('div');
+            head.className = 'ddsp-field-head';
+            const label = document.createElement('label');
+            label.htmlFor = 'ddsp-' + field.key;
+            label.textContent = field.label;
+            const out = document.createElement('output');
+            out.htmlFor = 'ddsp-' + field.key;
+            out.id = 'ddsp-out-' + field.key;
+            head.append(label, out);
+            const input = document.createElement('input');
+            input.type = 'range';
+            input.id = 'ddsp-' + field.key;
+            input.min = String(field.min);
+            input.max = String(field.max);
+            input.step = String(field.step);
+            input.dataset.ddspKey = field.key;
+            input.addEventListener('input', () => {
+                ddspSettings[field.key] = Number(input.value);
+                out.textContent = ddspFormatValue(field, ddspSettings[field.key]);
+                saveDdspSettings();
+            });
+            wrap.append(head, input);
+            container.appendChild(wrap);
+        }
+
+        function ddspEngineOptions() {
+            if (ddspBridge.engines && ddspBridge.engines.length) return ddspBridge.engines;
+            const name = ddspSettings.engine || 'DDSP Effect';
+            const low = name.toLowerCase();
+            return [{ name, manufacturer: '', version: '', kind: low.includes('synth') ? 'instrument' : 'effect', ddsp: low.includes('ddsp') }];
+        }
+
+        function currentDdspEngine() {
+            const list = ddspEngineOptions();
+            return list.find(e => e.name.toLowerCase() === String(ddspSettings.engine || '').toLowerCase()) || list[0];
+        }
+
+        function renderDdspEngines() {
+            const select = document.getElementById('ddsp-engine');
+            if (!select) return;
+            const engines = ddspEngineOptions();
+            const current = currentDdspEngine();
+            select.textContent = '';
+            const ddspGroup = engines.filter(e => e.ddsp);
+            const otherGroup = engines.filter(e => !e.ddsp && e.kind === 'instrument');
+            const addGroup = (label, list) => {
+                if (!list.length) return;
+                const og = document.createElement('optgroup');
+                og.label = label;
+                list.forEach(e => {
+                    const opt = document.createElement('option');
+                    opt.value = e.name;
+                    opt.textContent = `${e.name} · ${e.kind === 'instrument' ? 'instrument' : 'effect'}${e.manufacturer ? ' · ' + e.manufacturer : ''}`;
+                    og.appendChild(opt);
+                });
+                select.appendChild(og);
+            };
+            addGroup('DDSP VST', ddspGroup);
+            addGroup(`Detected AU instruments (${otherGroup.length})`, otherGroup);
+            select.value = current.name;
+        }
+
+        function renderDdspModels() {
+            const wrap = document.getElementById('ddsp-models');
+            if (!wrap) return;
+            const models = (ddspBridge.models && ddspBridge.models.length)
+                ? ddspBridge.models
+                : DDSP_MODELS_FALLBACK.map(name => ({ name, source: 'embedded' }));
+            wrap.textContent = '';
+            models.forEach(m => {
+                const name = m.name;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'export-pill ddsp-model';
+                b.setAttribute('role', 'radio');
+                b.dataset.ddspModel = name;
+                b.dataset.ddspSource = m.source === 'user' ? 'user' : 'embedded';
+                b.textContent = name;
+                if (m.source === 'user') b.title = 'User-trained model — auto-detected from Documents/Magenta/DDSP/Models';
+                b.setAttribute('aria-checked', String(name === ddspSettings.model));
+                wrap.appendChild(b);
+            });
+        }
+
+        function renderDdspDetected() {
+            const wrap = document.getElementById('ddsp-detected-list');
+            const summary = document.getElementById('ddsp-detected-summary');
+            if (!wrap || !summary) return;
+            const detected = ddspBridge.detected;
+            const engines = ddspBridge.engines || [];
+            const auInstruments = (detected && Array.isArray(detected.auInstruments))
+                ? detected.auInstruments
+                : engines.filter(e => e.kind === 'instrument');
+            const vst3 = (detected && Array.isArray(detected.vst3)) ? detected.vst3 : [];
+            const vst3Instruments = (detected && Array.isArray(detected.vst3Instruments)) ? detected.vst3Instruments : [];
+            summary.textContent = engines.length || vst3.length
+                ? `Detected VST / AU plugins on this Mac (${auInstruments.length} AU instruments · ${vst3.length} VST3 bundles)`
+                : 'Detected VST / AU plugins on this Mac';
+            wrap.textContent = '';
+            if (!auInstruments.length && !vst3.length) {
+                const empty = document.createElement('div');
+                empty.className = 'ddsp-detected-title';
+                empty.textContent = ddspBridge.state === 'online' ? 'No plugins detected' : 'Recheck once the bridge is online';
+                wrap.appendChild(empty);
+                return;
+            }
+            const addGroup = (title, items) => {
+                if (!items.length) return;
+                const group = document.createElement('div');
+                group.className = 'ddsp-detected-group';
+                const head = document.createElement('div');
+                head.className = 'ddsp-detected-title';
+                head.textContent = title;
+                const list = document.createElement('div');
+                list.className = 'ddsp-detected-list';
+                items.forEach(item => {
+                    const el = document.createElement('span');
+                    el.className = 'ddsp-detected-item' + (item.ddsp ? ' is-ddsp' : '') + (item.ghost ? ' is-ghost' : '');
+                    el.title = item.title || item.name;
+                    const b = document.createElement('b');
+                    b.textContent = item.name;
+                    const em = document.createElement('em');
+                    em.textContent = item.tag || '';
+                    el.append(b, em);
+                    list.appendChild(el);
+                });
+                group.append(head, list);
+                wrap.appendChild(group);
+            };
+            addGroup(`AU instruments · hostable (${auInstruments.length})`, auInstruments.map(e => ({
+                name: e.name,
+                tag: e.ddsp ? 'DDSP' : 'AU',
+                ddsp: !!e.ddsp,
+                title: `${e.name}${e.manufacturer ? ' · ' + e.manufacturer : ''}${e.version ? ' v' + e.version : ''}`
+            })));
+            const vstInstSet = new Set(vst3Instruments.map(n => String(n).toLowerCase()));
+            addGroup(`VST3 instruments matched to AU (${vst3Instruments.length})`, vst3Instruments.map(name => ({
+                name,
+                tag: String(name).toLowerCase().includes('ddsp') ? 'DDSP' : 'VST3',
+                ddsp: String(name).toLowerCase().includes('ddsp'),
+                title: `${name} — hosted through its Audio Unit build`
+            })));
+            addGroup(`All VST3 plugins detected (${vst3.length})`, vst3.map(v => ({
+                name: v.name,
+                tag: v.ddsp ? 'DDSP' : 'VST3',
+                ddsp: !!v.ddsp,
+                ghost: !v.ddsp && !vstInstSet.has(String(v.name).toLowerCase()),
+                title: v.path || v.name
+            })));
+        }
+
+        function syncDdspEngineUi() {
+            const engine = currentDdspEngine();
+            const isDdsp = !!engine.ddsp;
+            const isInstrument = engine.kind === 'instrument';
+            const isSynth = isDdsp && isInstrument;
+            const modelSection = document.getElementById('ddsp-model-section');
+            const shapeSection = document.getElementById('ddsp-shape-section');
+            if (modelSection) modelSection.hidden = !isDdsp;
+            if (shapeSection) shapeSection.hidden = !isDdsp;
+            document.querySelectorAll('.ddsp-field').forEach(wrap => {
+                if (wrap.dataset.synthOnly === 'true') wrap.hidden = !isSynth;
+            });
+            const meta = document.getElementById('ddsp-engine-meta');
+            if (meta) {
+                meta.textContent = [engine.manufacturer, engine.version ? 'v' + engine.version : '', isInstrument ? 'instrument' : 'effect', engine.ddsp ? 'DDSP' : 'AU host']
+                    .filter(Boolean).join(' · ');
+            }
+            const heading = document.getElementById('ddsp-length-heading');
+            if (heading) heading.textContent = isInstrument ? 'Render length' : 'Capture length';
+            const note = document.getElementById('ddsp-engine-note');
+            if (note) {
+                if (isDdsp && isInstrument) {
+                    note.textContent = 'DDSP Synth is an instrument: ECHO plays a slow pentatonic phrase (root E4) for the chosen length — no audio capture needed. Model, shape and envelope controls apply.';
+                } else if (!isDdsp) {
+                    note.textContent = `${engine.name} is an Audio Unit instrument detected on this Mac. ECHO plays an auto-generated slow pentatonic phrase (root E4) with its default patch — no capture needed.`;
+                } else {
+                    note.textContent = 'Tip: DDSP Effect responds best to clear, pitched, mostly monophonic input. If the result is quiet or noisy, try another timbre model or adjust Pitch Shift. Output gain defaults to −3 dB to leave headroom.';
+                }
+            }
+        }
+
+        function renderDdspControls() {
+            const primary = document.getElementById('ddsp-primary-sliders');
+            const advanced = document.getElementById('ddsp-advanced-sliders');
+            if (primary && !primary.childElementCount) DDSP_PRIMARY_FIELDS.forEach(f => createDdspField(f, primary));
+            if (advanced && !advanced.childElementCount) DDSP_ADVANCED_FIELDS.forEach(f => createDdspField(f, advanced));
+            renderDdspEngines();
+            renderDdspModels();
+            renderDdspDetected();
+            syncDdspControls();
+        }
+
+        function syncDdspControls() {
+            const engineSel = document.getElementById('ddsp-engine');
+            if (engineSel) engineSel.value = currentDdspEngine().name;
+            document.querySelectorAll('.ddsp-model').forEach(b => {
+                b.setAttribute('aria-checked', String(b.dataset.ddspModel === ddspSettings.model));
+            });
+            document.querySelectorAll('.ddsp-length').forEach(p => {
+                p.setAttribute('aria-checked', String(Number(p.dataset.ddspLength) === ddspSettings.length));
+            });
+            [...DDSP_PRIMARY_FIELDS, ...DDSP_ADVANCED_FIELDS].forEach(field => {
+                const input = document.getElementById('ddsp-' + field.key);
+                const out = document.getElementById('ddsp-out-' + field.key);
+                if (input) input.value = String(ddspSettings[field.key]);
+                if (out) out.textContent = ddspFormatValue(field, ddspSettings[field.key]);
+            });
+            syncDdspEngineUi();
+        }
+
+        function updateDdspBridgeUi() {
+            const dot = document.getElementById('ddsp-dot');
+            const el = document.getElementById('ddsp-status');
+            const help = document.getElementById('ddsp-help');
+            const btn = document.getElementById('ddsp-render-btn');
+            const recheck = document.getElementById('ddsp-recheck');
+            const engineSel = document.getElementById('ddsp-engine');
+            const st = ddspBridge.state;
+            let kind = '';
+            let text = 'Checking for local bridge…';
+            let statusCls = '';
+            if (st === 'online') {
+                const plugin = ddspBridge.plugin || {};
+                const engines = ddspBridge.engines || [];
+                const primary = plugin.installed
+                    ? `${plugin.name || 'DDSP Effect'} v${plugin.version || '?'}`
+                    : `${engines.length} engine${engines.length === 1 ? '' : 's'}`;
+                kind = 'online';
+                statusCls = 'ok';
+                text = `Bridge online · ${primary} · ${ddspBridge.models.length} models · ${engines.length} engine${engines.length === 1 ? '' : 's'}`;
+            } else if (st === 'missing-plugin') {
+                kind = 'warn';
+                statusCls = 'warn';
+                text = 'Bridge online · ' + (ddspBridge.error || 'No supported instruments detected');
+            } else if (st === 'offline') {
+                kind = 'offline';
+                statusCls = 'warn';
+                text = 'Bridge offline — start the local helper';
+            }
+            if (dot) dot.className = 'ddsp-dot' + (kind ? ' ' + kind : '');
+            if (el) {
+                el.textContent = text;
+                el.classList.remove('ok', 'warn', 'rec');
+                if (statusCls) el.classList.add(statusCls);
+            }
+            if (help) help.hidden = !(st === 'offline' || st === 'missing-plugin');
+            if (engineSel) engineSel.disabled = st !== 'online' || ddspBusy;
+            const engine = currentDdspEngine();
+            const instrument = engine.kind === 'instrument';
+            const ready = st === 'online' && !ddspBusy;
+            if (btn) {
+                btn.disabled = !ready;
+                btn.textContent = ddspBusy ? 'Rendering…' : (instrument ? `Render with ${engine.name}` : 'Capture & Render with DDSP');
+                btn.title = ready
+                    ? (instrument
+                        ? `Render ${ddspSettings.length}s with ${engine.name}${engine.ddsp ? ' (' + ddspSettings.model + ')' : ''}`
+                        : `Capture ${ddspSettings.length}s and render through ${engine.name} (${ddspSettings.model})`)
+                    : (ddspBusy ? 'DDSP render in progress' : 'DDSP local bridge offline');
+            }
+            if (recheck) recheck.disabled = ddspBusy;
+        }
+
+        function setDdspRenderStatus(msg, cls) {
+            const el = document.getElementById('ddsp-render-status');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('ok', 'warn', 'rec');
+            if (cls) el.classList.add(cls);
+        }
+
+        function setDdspProgress(pct, show) {
+            const wrap = document.getElementById('ddsp-progress');
+            const bar = document.getElementById('ddsp-progress-bar');
+            if (!wrap || !bar) return;
+            if (show === false) { wrap.classList.remove('show'); bar.style.width = '0%'; return; }
+            wrap.classList.add('show');
+            bar.style.width = Math.max(0, Math.min(100, pct * 100)) + '%';
+        }
+
+        async function refreshDdspHealth() {
+            const seq = ++ddspHealthSeq;
+            ddspBridge = { ...ddspBridge, state: 'checking', error: '' };
+            updateDdspBridgeUi();
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 3000);
+            try {
+                const res = await fetch(ddspBridgeUrl + '/health', { signal: ctrl.signal, cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (seq !== ddspHealthSeq) return;
+                const plugin = (data && data.plugin) || {};
+                const models = (data && Array.isArray(data.models) && data.models.length)
+                    ? data.models.map(m => ({
+                        name: String((m && m.name) || ''),
+                        timestamp: String((m && m.timestamp) || ''),
+                        source: (m && m.source) === 'user' ? 'user' : 'embedded'
+                    })).filter(m => m.name)
+                    : DDSP_MODELS_FALLBACK.map(name => ({ name, source: 'embedded' }));
+                const engines = (data && Array.isArray(data.engines) && data.engines.length)
+                    ? data.engines.filter(e => e && e.name).map(e => ({
+                        name: String(e.name),
+                        manufacturer: String(e.manufacturer || ''),
+                        version: String(e.version || ''),
+                        kind: e.kind === 'instrument' ? 'instrument' : 'effect',
+                        ddsp: !!e.ddsp
+                    }))
+                    : [];
+                if (data && data.ok && plugin.installed && !engines.length) {
+                    engines.push({
+                        name: plugin.name || 'DDSP Effect',
+                        manufacturer: plugin.manufacturer || 'Magenta',
+                        version: plugin.version || '?',
+                        kind: 'effect',
+                        ddsp: true
+                    });
+                }
+                const detected = (data && data.detected && typeof data.detected === 'object') ? data.detected : null;
+                if (!data || !data.ok || !engines.length) {
+                    ddspBridge = { ...ddspBridge, state: 'missing-plugin', plugin, models, engines, detected, error: (data && data.error) || '' };
+                    renderDdspEngines();
+                    renderDdspModels();
+                    renderDdspDetected();
+                    syncDdspControls();
+                    updateDdspBridgeUi();
+                    return;
+                }
+                ddspBridge = { state: 'online', plugin, models, engines, detected, error: '' };
+                if (!engines.some(e => e.name.toLowerCase() === String(ddspSettings.engine || '').toLowerCase())) {
+                    const preferred = engines.find(e => e.ddsp && e.kind === 'effect') || engines[0];
+                    ddspSettings.engine = preferred.name;
+                    saveDdspSettings();
+                }
+                const activeEngine = currentDdspEngine();
+                if (activeEngine.ddsp) {
+                    const modelMatch = models.find(m => m.name.toLowerCase() === String(ddspSettings.model || '').toLowerCase());
+                    if (modelMatch) {
+                        ddspSettings.model = modelMatch.name;
+                    } else {
+                        ddspSettings.model = models[0] ? models[0].name : 'Flute';
+                    }
+                    saveDdspSettings();
+                }
+                renderDdspEngines();
+                renderDdspModels();
+                renderDdspDetected();
+                syncDdspControls();
+                updateDdspBridgeUi();
+            } catch (e) {
+                if (seq !== ddspHealthSeq) return;
+                ddspBridge = { ...ddspBridge, state: 'offline', plugin: null, error: '' };
+                renderDdspEngines();
+                renderDdspModels();
+                renderDdspDetected();
+                syncDdspControls();
+                updateDdspBridgeUi();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = () => reject(new Error('Could not read captured WAV'));
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function captureForDdsp(seconds, onTick) {
+            if (!audio.ctx || !audio.master) throw new Error('Audio not ready — press ENGAGE first');
+            if (!state.isPlaying) throw new Error('Engine is silent — press ENGAGE first');
+            let dest;
+            try {
+                dest = audio.ctx.createMediaStreamDestination();
+                audio.master.connect(dest);
+            } catch (e) {
+                throw new Error('Media capture not supported in this browser');
+            }
+            const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+            const mimeType = mimeCandidates.find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+            let recorder;
+            try {
+                recorder = new MediaRecorder(dest.stream, mimeType ? { mimeType } : undefined);
+            } catch (e) {
+                try { audio.master.disconnect(dest); } catch (e2) {}
+                throw new Error('MediaRecorder not supported');
+            }
+            const chunks = [];
+            recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+            const stopped = new Promise((resolve, reject) => {
+                recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' }));
+                recorder.onerror = (ev) => reject(new Error('Recording error: ' + ((ev.error && ev.error.name) || 'unknown')));
+            });
+            const startedAt = performance.now();
+            recorder.start();
+            const tick = setInterval(() => { if (onTick) onTick((performance.now() - startedAt) / 1000); }, 100);
+            try {
+                await new Promise(resolve => setTimeout(resolve, seconds * 1000 + 60));
+                if (recorder.state === 'recording') recorder.stop();
+                const blob = await stopped;
+                const arrayBuf = await blob.arrayBuffer();
+                const audioBuf = await decodeRecordedBuffer(arrayBuf);
+                if (!audioBuf || audioBuf.length < 1024) throw new Error('Captured audio was empty');
+                return audioBuf;
+            } finally {
+                clearInterval(tick);
+                try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+                try { audio.master.disconnect(dest); } catch (e) {}
+            }
+        }
+
+        function ddspSlug(text) {
+            return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'instrument';
+        }
+
+        async function startDdspRender() {
+            if (ddspBusy) return;
+            if (ddspBridge.state !== 'online') {
+                setDdspRenderStatus('Start the local DDSP bridge first', 'warn');
+                refreshDdspHealth();
+                return;
+            }
+            if (exportRecorder || recRecorder || recBusy) {
+                setDdspRenderStatus('Stop the active recording first', 'warn');
+                return;
+            }
+            const engine = currentDdspEngine();
+            const isInstrument = engine.kind === 'instrument';
+            if (!isInstrument && (!audio.ctx || !audio.master || !state.isPlaying)) {
+                setDdspRenderStatus('Engine is silent — press ENGAGE first', 'warn');
+                return;
+            }
+            const seconds = ddspSettings.length;
+            const model = ddspSettings.model;
+            const engineLabel = engine.name + (engine.ddsp && model ? ' · ' + model : '');
+            ddspBusy = true;
+            updateDdspBridgeUi();
+            const stopTicker = () => { if (ddspRenderTimer) { clearInterval(ddspRenderTimer); ddspRenderTimer = null; } };
+            try {
+                setDdspProgress(0, true);
+                const params = {};
+                Object.keys(ddspSettings).forEach(k => {
+                    if (k !== 'length' && k !== 'engine' && k !== 'model' && typeof ddspSettings[k] === 'number') {
+                        params[k] = ddspNormalizeParam(k, ddspSettings[k]);
+                    }
+                });
+                const payload = { engine: engine.name, params, tail: 1.5 };
+                if (engine.ddsp) payload.model = model;
+
+                if (isInstrument) {
+                    payload.duration = seconds;
+                    setDdspRenderStatus(`Rendering with ${engineLabel}…`, 'rec');
+                    const renderStarted = performance.now();
+                    const estimate = seconds + 4.0;
+                    ddspRenderTimer = setInterval(() => {
+                        const elapsed = (performance.now() - renderStarted) / 1000;
+                        const p = Math.min(0.96, elapsed / estimate);
+                        setDdspProgress(p * 0.96, true);
+                        setDdspRenderStatus(`Rendering with ${engineLabel} · ${elapsed.toFixed(0)}s…`, 'rec');
+                    }, 200);
+                } else {
+                    setDdspRenderStatus(`Capturing ${seconds}s of live output…`, 'rec');
+                    const audioBuf = await captureForDdsp(seconds, (elapsed) => {
+                        const p = Math.min(1, elapsed / seconds);
+                        setDdspProgress(p * 0.45, true);
+                        setDdspRenderStatus(`Capturing ${elapsed.toFixed(1)}s / ${seconds}s…`, 'rec');
+                    });
+                    setDdspProgress(0.45, true);
+                    setDdspRenderStatus(`Rendering with ${engineLabel}…`, 'rec');
+                    const wav = encodeWAV(audioBuf);
+                    payload.wav = await blobToDataUrl(wav);
+                    const renderStarted = performance.now();
+                    const estimate = seconds + 3.2;
+                    ddspRenderTimer = setInterval(() => {
+                        const elapsed = (performance.now() - renderStarted) / 1000;
+                        const p = Math.min(0.96, elapsed / estimate);
+                        setDdspProgress(0.45 + p * 0.5, true);
+                        setDdspRenderStatus(`Rendering with ${engineLabel} · ${elapsed.toFixed(0)}s…`, 'rec');
+                    }, 200);
+                }
+
+                const ctrl = new AbortController();
+                const hardTimeout = setTimeout(() => ctrl.abort(), Math.max(60000, (seconds + 30) * 1000));
+                let res;
+                try {
+                    res = await fetch(ddspBridgeUrl + '/render', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: ctrl.signal
+                    });
+                } finally {
+                    clearTimeout(hardTimeout);
+                    stopTicker();
+                }
+                if (!res.ok) {
+                    let message = 'HTTP ' + res.status;
+                    try {
+                        const err = await res.json();
+                        if (err && err.error) message = err.error;
+                    } catch (e) {}
+                    throw new Error(message);
+                }
+                const rendered = await res.blob();
+                if (rendered.size <= 44) throw new Error('Bridge returned an empty WAV');
+                const silent = res.headers.get('X-ECHO-DDSP-Silent') === 'true';
+                const peak = parseFloat(res.headers.get('X-ECHO-DDSP-Peak') || '0');
+                const elapsed = parseFloat(res.headers.get('X-ECHO-DDSP-Elapsed') || '0');
+                const resultEngine = res.headers.get('X-ECHO-DDSP-Engine') || engine.name;
+                const resultModel = res.headers.get('X-ECHO-DDSP-Model') || (engine.ddsp ? model : '');
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                const formulaId = (state.active && state.active.id) || 'silent';
+                let fname;
+                if (!isInstrument && engine.ddsp) {
+                    fname = `echo-${formulaId}-ddsp-${String(model).toLowerCase()}-${seconds}s-${stamp}.wav`;
+                } else {
+                    const modelPart = engine.ddsp && resultModel ? '-' + ddspSlug(resultModel) : '';
+                    fname = `echo-${formulaId}-${ddspSlug(engine.name)}${modelPart}-${seconds}s-${stamp}.wav`;
+                }
+                downloadBlob(rendered, fname);
+                setDdspProgress(1, true);
+                const label = engine.ddsp && resultModel ? `${resultEngine} · ${resultModel}` : resultEngine;
+                let msg = `Saved · ${seconds}s → ${label} · ${(rendered.size / 1024).toFixed(0)} KB · ${elapsed.toFixed(0)}s render`;
+                if (silent) {
+                    msg += ' · near-silent — try another model or patch';
+                    setDdspRenderStatus(msg, 'warn');
+                } else if (peak >= 0.999) {
+                    msg += ' · peak clipped — lower Output Gain';
+                    setDdspRenderStatus(msg, 'warn');
+                } else {
+                    setDdspRenderStatus(msg, 'ok');
+                }
+                showToast(engine.ddsp ? `DDSP · ${resultModel || resultEngine} · saved WAV` : `Rendered · ${resultEngine} · saved WAV`);
+                setTimeout(() => setDdspProgress(0, false), 800);
+            } catch (err) {
+                stopTicker();
+                const msg = err && err.name === 'AbortError' ? 'Render timed out' : ((err && err.message) || String(err));
+                setDdspRenderStatus(msg, 'warn');
+                showToast('Render failed');
+                setDdspProgress(0, false);
+                if (/bridge|fetch|network|failed to fetch|unknown engine|not installed/i.test(msg)) refreshDdspHealth();
+            } finally {
+                ddspBusy = false;
+                updateDdspBridgeUi();
+            }
+        }
+
+        (function wireDdsp() {
+            const models = document.getElementById('ddsp-models');
+            if (models) {
+                models.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.ddsp-model');
+                    if (!btn || ddspBusy) return;
+                    ddspSettings.model = btn.dataset.ddspModel;
+                    saveDdspSettings();
+                    syncDdspControls();
+                    updateDdspBridgeUi();
+                });
+            }
+            const engineSel = document.getElementById('ddsp-engine');
+            if (engineSel) {
+                engineSel.addEventListener('change', () => {
+                    if (ddspBusy) return;
+                    ddspSettings.engine = engineSel.value;
+                    saveDdspSettings();
+                    syncDdspControls();
+                    updateDdspBridgeUi();
+                });
+            }
+            document.querySelectorAll('.ddsp-length').forEach(p => {
+                p.addEventListener('click', () => {
+                    if (ddspBusy) return;
+                    ddspSettings.length = Number(p.dataset.ddspLength);
+                    saveDdspSettings();
+                    syncDdspControls();
+                    updateDdspBridgeUi();
+                });
+            });
+            const recheck = document.getElementById('ddsp-recheck');
+            if (recheck) recheck.addEventListener('click', () => refreshDdspHealth());
+            const renderBtn = document.getElementById('ddsp-render-btn');
+            if (renderBtn) renderBtn.addEventListener('click', () => startDdspRender());
+            const copyBtn = document.getElementById('ddsp-copy-cmd');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    const cmd = (document.getElementById('ddsp-cmd-text') || {}).textContent || 'python3 scripts/ddsp_bridge.py';
+                    const done = () => showToast('Copied bridge command');
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(cmd).then(done, () => showToast('Copy failed'));
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = cmd; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select();
+                        try { document.execCommand('copy'); done(); } catch (e) { showToast('Copy failed'); }
+                        ta.remove();
+                    }
+                });
+            }
+            const openLink = document.getElementById('ddsp-open-link');
+            if (openLink) openLink.addEventListener('click', () => { if (window.activateSheetTab) window.activateSheetTab('ddsp'); });
+            renderDdspControls();
+            updateDdspBridgeUi();
+        })();
+
         /* ---- Intent sessions (smart preset chooser) ----
            A session is a thin, declarative layer over the engine: it picks a
            formula, a generative mode and macro values, then owns the clock
@@ -4199,9 +5021,50 @@
                 tagline: 'Let the manifold decide',
                 desc: 'A fresh formula, mode and macro set each time — coherent, never the same.',
                 formulaId: null, mode: null, random: true
+            },
+            'flow-listen': {
+                label: 'Listen', glyph: '◌', color: '#38bdf8',
+                tagline: 'Receive before you play',
+                desc: 'Low, spacious ambient tones that leave room to hear what is already sounding.',
+                practice: 'Wait two full breaths. Answer with one long tone, then leave space.',
+                formulaId: 'dm', mode: 'eno', drift: false,
+                params: { temperature: 0.22, polarity: 0.70, resonance: 0.68, density: 0.22, tuning: 0 }
+            },
+            'flow-pulse': {
+                label: 'Pulse', glyph: '∿', color: '#fb923c',
+                tagline: 'Lock to the grid, then dance around it',
+                desc: 'Tight Euclidean polyrhythms — a steady frame for rhythmic improvisation.',
+                practice: 'Tap one rhythm on a single sound. Add a second voice, then take one away.',
+                formulaId: 'v369', mode: 'euclid', drift: false,
+                params: { temperature: 0.42, polarity: 0.52, resonance: 0.56, density: 0.42, tuning: 0 }
+            },
+            'flow-weave': {
+                label: 'Weave', glyph: '⇄', color: '#a855f7',
+                tagline: 'Trade phrases. Leave room for the reply.',
+                desc: 'A melody with memory — weighted Markov motion moves with you instead of repeating.',
+                practice: 'Play a two-bar idea. Stop completely. Answer what the engine offers back.',
+                formulaId: 'tn', mode: 'markov', drift: false,
+                params: { temperature: 0.38, polarity: 0.58, resonance: 0.60, density: 0.46, tuning: 0 }
+            },
+            'flow-drift': {
+                label: 'Drift', glyph: '↝', color: '#34d399',
+                tagline: 'Forget melody. Shape the air.',
+                desc: 'Lorenz chaos with Perlin Drift slowly turning the timbre and motion underneath you.',
+                practice: 'No melody for a minute — work only with texture, dynamics and articulation.',
+                formulaId: 'dy', mode: 'chaos', drift: true,
+                params: { temperature: 0.60, polarity: 0.68, resonance: 0.62, density: 0.38, tuning: 0 }
+            },
+            'flow-surge': {
+                label: 'Surge', glyph: '▲', color: '#f43f5e',
+                tagline: 'Start restrained. Push to the edge. Land it.',
+                desc: 'A Turing shift register that follows Thermal — lock into a loop, then let it evolve and peak.',
+                practice: 'Begin quiet and locked. Raise the intensity in waves, peak once, then let it fall away.',
+                formulaId: 'rad', mode: 'turing', drift: false, wide: true,
+                params: { temperature: 0.56, polarity: 0.56, resonance: 0.66, density: 0.54, tuning: 0 }
             }
         };
         const INTENT_ORDER = ['meditation', 'awareness', 'calm', 'timed', 'random'];
+        const FLOW_INTENT_ORDER = ['flow-listen', 'flow-pulse', 'flow-weave', 'flow-drift', 'flow-surge'];
         const MODE_NAMES = GEN_MODE_NAMES;
         const SESSION_MODE_NAMES = MODE_NAMES;
         const SESSION_BTN_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/></svg>';
@@ -4377,40 +5240,51 @@
             }
         }
 
+        function sessionCardHtml(id, minutes) {
+            const def = INTENTS[id];
+            const live = !!activeSession && activeSession.intentId === id;
+            let meta;
+            if (def.random) {
+                meta = '<span>Any formula</span><span>Any mode</span><span>Fresh roll</span>';
+            } else {
+                const f = allFormulas.find(x => x.id === def.formulaId);
+                meta = `<span>${f ? f.name : '—'}</span><span>${def.glyph} ${SESSION_MODE_NAMES[def.mode]}</span><span>${def.timed ? 'self-fading' : 'open-ended'}</span>`;
+            }
+            const durations = def.timed ? `
+                <div class="intent-durations" role="group" aria-label="Session length in minutes">
+                    ${SESSION_DURATIONS.map(m => `<button class="intent-dur" type="button" data-minutes="${m}" aria-pressed="${m === minutes}" title="${m} minute session">${m}m</button>`).join('')}
+                </div>` : '';
+            const practice = def.practice ? `<span class="intent-practice"><b>Practice</b>${def.practice}</span>` : '';
+            const aria = def.timed ? `Start a ${minutes} minute ${def.label}` : `Start ${def.label}`;
+            const wideClass = (def.random || def.wide) ? ' intent-card--random' : '';
+            return `<article class="intent-card${wideClass}${live ? ' is-active' : ''}" data-intent="${id}" style="--i-color:${def.color}">
+                <span class="intent-live"${live ? '' : ' hidden'}>Active</span>
+                <button class="intent-hit" type="button" data-intent-start="${id}" aria-label="${aria}">
+                    <span class="intent-head">
+                        <span class="intent-glyph" aria-hidden="true">${def.glyph}</span>
+                        <span class="intent-name">${def.label}</span>
+                        <span class="intent-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </span>
+                    <span class="intent-tag">${def.tagline}</span>
+                    <span class="intent-desc">${def.desc}</span>
+                    ${practice}
+                    <span class="intent-meta">${meta}</span>
+                </button>
+                ${durations}
+            </article>`;
+        }
+
         function renderSessionPane() {
             const grid = document.getElementById('session-grid');
             if (!grid) return;
             const minutes = getSessionMinutes();
-            grid.innerHTML = INTENT_ORDER.map(id => {
-                const def = INTENTS[id];
-                const live = !!activeSession && activeSession.intentId === id;
-                let meta;
-                if (def.random) {
-                    meta = '<span>Any formula</span><span>Any mode</span><span>Fresh roll</span>';
-                } else {
-                    const f = allFormulas.find(x => x.id === def.formulaId);
-                    meta = `<span>${f ? f.name : '—'}</span><span>${def.glyph} ${SESSION_MODE_NAMES[def.mode]}</span><span>${def.timed ? 'self-fading' : 'open-ended'}</span>`;
-                }
-                const durations = def.timed ? `
-                    <div class="intent-durations" role="group" aria-label="Session length in minutes">
-                        ${SESSION_DURATIONS.map(m => `<button class="intent-dur" type="button" data-minutes="${m}" aria-pressed="${m === minutes}" title="${m} minute session">${m}m</button>`).join('')}
-                    </div>` : '';
-                const aria = def.timed ? `Start a ${minutes} minute ${def.label}` : `Start ${def.label}`;
-                return `<article class="intent-card${def.random ? ' intent-card--random' : ''}${live ? ' is-active' : ''}" data-intent="${id}" style="--i-color:${def.color}">
-                    <span class="intent-live"${live ? '' : ' hidden'}>Active</span>
-                    <button class="intent-hit" type="button" data-intent-start="${id}" aria-label="${aria}">
-                        <span class="intent-head">
-                            <span class="intent-glyph" aria-hidden="true">${def.glyph}</span>
-                            <span class="intent-name">${def.label}</span>
-                            <span class="intent-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-                        </span>
-                        <span class="intent-tag">${def.tagline}</span>
-                        <span class="intent-desc">${def.desc}</span>
-                        <span class="intent-meta">${meta}</span>
-                    </button>
-                    ${durations}
-                </article>`;
-            }).join('');
+            let html = INTENT_ORDER.map(id => sessionCardHtml(id, minutes)).join('');
+            html += `<div class="session-group-head">
+                <span class="session-group-title">Improvisation · Five Modes of Creative Flow</span>
+                <span class="session-group-sub">Open-ended backdrops for playing along. Each mode sets a different musical constraint — listen, lock to a pulse, trade phrases, shape texture, then build and release. Pair with Timed Session when you want a hard stop.</span>
+            </div>`;
+            html += FLOW_INTENT_ORDER.map(id => sessionCardHtml(id, minutes)).join('');
+            grid.innerHTML = html;
 
             grid.querySelectorAll('[data-intent-start]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -4520,6 +5394,7 @@
             if (Number.isFinite(p.density)) state.density = clamp01(p.density);
             if (Number.isFinite(p.tuning)) state.tuning = Math.round(p.tuning);
             state.genMode = recipe.mode || 'eno';
+            if (typeof def.drift === 'boolean') state.drift = !!def.drift;
             syncMacroControls();
             updateGenBtnUI();
             audio.sync();

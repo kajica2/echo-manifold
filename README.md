@@ -25,11 +25,43 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   Thermal, Polarity, Density and Tune over any mode; toggle it in the picker
 - **Intent sessions** — one-tap presets that pick formula, mode and macros for
   you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
-  fading) and Random. Sessions pin the formula, keep the screen awake, and
-  remember your last intent so you can resume it.
+  fading) and Random. A second group — **Improvisation · Five Modes of
+  Creative Flow** — adds open-ended practice backdrops, each with a one-line
+  prompt:
+  - **◌ Listen** — Dark Matter + Ambient, sparse and spacious; *wait two
+    breaths, answer with one long tone, leave space.*
+  - **∿ Pulse** — Vortex 3-6-9 + Euclidean polyrhythms; *lock one rhythm,
+    add a second voice, take one away.*
+  - **⇄ Weave** — The Present + Markov chain; *trade two-bar phrases with
+    the engine and leave room for its reply.*
+  - **↝ Drift** — Duality + Lorenz chaos with Perlin Drift on; *work only
+    with texture, dynamics and articulation.*
+  - **▲ Surge** — Radiant Energy + Turing Machine; *start locked and quiet,
+    raise intensity in waves, peak once, then let it fall away.*
+  Sessions pin the formula, keep the screen awake, and remember your last
+  intent so you can resume it. Creative-flow modes also deep-link with
+  `?intent=flow-listen|flow-pulse|flow-weave|flow-drift|flow-surge`.
 - **Capture & share** — record live output to MP3 (128–320 kbps, 192 default;
   encoded in a worker, auto-download on stop) or export 15/30/60 s WAV (16-bit
   stereo); save browser-local presets or share exact patches with a URL.
+- **DDSP VST bridge + auto-detected instruments (optional, macOS)** —
+  render through Magenta's **DDSP-VST** and other Audio Units installed on
+  the Mac. The bridge auto-detects:
+  - **DDSP Effect** (timbre transfer from a live capture) and **DDSP Synth**
+    (neural instrument, plays an auto-generated slow pentatonic phrase) with
+    their shape/envelope controls;
+  - every other third-party **AU instrument** installed (Kontakt, Reaktor,
+    bx_oberhausen, etc.) — rendered with the same generated phrase and the
+    plugin's default patch, with graceful near-silent/peak warnings;
+  - **11 embedded DDSP models** (Flute, Violin, Trumpet, Saxophone, Bassoon,
+    Clarinet, Melodica, Sitar, Trombone, Tuba, Vowels) plus any user-trained
+    `*.tflite` models dropped into `~/Documents/Magenta/DDSP/Models`;
+  - **VST3 bundles** in `/Library/Audio/Plug-Ins/VST3` and
+    `~/Library/Audio/Plug-Ins/VST3`, listed in the field guide's Detected
+    panel (hosting runs through the matching Audio Unit build).
+  The **DDSP** tab captures a short WAV for DDSP Effect (no capture needed
+  for instruments), renders through the loopback bridge, and auto-downloads
+  the 44.1 kHz 16-bit stereo WAV.
 - **Per-frame visualizer** that maps the active formula to a Canvas 2D
   shape (black hole, DNA helix, torus, cymatics, chaos attractor, etc.)
 - **Installable PWA** — works offline with no runtime CDN; light / dark themes
@@ -86,9 +118,12 @@ npm test                          # builds dist/ then runs Playwright smoke test
 
 Playwright covers boot/crossfade/stop, mode picker + Turing/Markov/Perlin Drift
 persistence, restored-formula resume + `?intent=` deep links, worker MP3
-recording + fallback, theme sync between app and `why.html`, keyboard
-shortcuts, responsive overflow at 320–1440 px and PWA precache contents. CI
-runs the suite before the Pages deploy.
+recording + fallback, DDSP bridge health/model persistence/capture + download
+and offline state, auto-detected instrument engines + user models + instrument
+rendering without capture (with a mocked local bridge), creative-flow session
+modes, theme sync between app and
+`why.html`, keyboard shortcuts, responsive overflow at 320–1440 px and PWA
+precache contents. CI runs the suite before the Pages deploy.
 
 The build pipeline minifies `dist/index.html` and `dist/why.html` with
 `html-minifier-terser` before the PWA service worker hashes its precache
@@ -101,6 +136,62 @@ Deployed to **GitHub Pages** via GitHub Actions (`.github/workflows/deploy.yml`)
 Push to `main` and the site rebuilds + publishes automatically:
 
 <https://kajica2.github.io/echo-manifold/>
+
+## DDSP VST integration (macOS)
+
+Browsers cannot load native VST/AU plugins, so ECHO talks to a tiny local
+bridge that auto-detects and hosts the plugins installed on your Mac:
+
+1. Install [Magenta DDSP-VST](https://github.com/magenta/ddsp-vst) — the
+   `DDSP Effect` and `DDSP Synth` Audio Units in
+   `~/Library/Audio/Plug-Ins/Components` or
+   `/Library/Audio/Plug-Ins/Components` (Xcode Command Line Tools required for
+   `swiftc`). Other installed Audio Unit instruments are detected
+   automatically; nothing else is required to try them.
+2. Start the bridge (Python 3.9+ stdlib only; it compiles the Swift host
+   helper on first run):
+
+   ```bash
+   python3 scripts/ddsp_bridge.py            # http://127.0.0.1:8721
+   python3 scripts/ddsp_bridge.py --port 9000
+   ```
+
+3. Open ECHO → `?` → **DDSP** → wait for **Bridge online**. The **Engine**
+   dropdown lists **DDSP Effect**, **DDSP Synth** and every other detected AU
+   instrument; **Timbre model** lists embedded + user-trained DDSP models;
+   **Detected VST / AU plugins on this Mac** shows the full scan (AU
+   instruments + VST3 bundles). Pick a setup and render — the WAV downloads
+   automatically. Rendering runs in real time; instruments do not need the
+   engine to be playing or a capture.
+
+How it works:
+
+- `scripts/ddsp_bridge.py` — loopback-only (`127.0.0.1`) HTTP service with
+  `GET /health` (models, engines, detected AUs/VST3s) and `POST /render`;
+  validates payloads/parameters and calls the host helper. User models are
+  read from `~/Documents/Magenta/DDSP/Models/*.tflite` by their `export_time`
+  metadata; VST3 bundles are scanned from the standard macOS folders. CORS
+  headers include `Access-Control-Allow-Private-Network` for public-origin →
+  loopback requests from GitHub Pages.
+- `scripts/ddsp-host.swift` — native macOS host (`AVAudioEngine` +
+  `AVAudioUnit`) that:
+  - lists DDSP plugins and every third-party `kAudioUnitType_MusicDevice`
+    instrument via `AVAudioUnitComponentManager`;
+  - renders **effects** by playing a 44.1 kHz stereo WAV buffer through the AU
+    (DDSP model picked via the plugin's `modelTimestamp` state, normalized AU
+    parameters applied);
+  - renders **instruments** via `AVAudioUnitMIDIInstrument` — a slow E-minor
+    pentatonic phrase (root E4) is sent as MIDI notes for the chosen length,
+    with DDSP Synth's Attack/Decay/Sustain/Release envelope exposed;
+  - trims plugin latency and writes a 16-bit stereo 44.1 kHz WAV.
+  It runs the AU in real time because DDSP-VST skips model loading in
+  offline/non-realtime hosts (which is why offline renderers like `pedalboard`
+  return silence for DDSP Effect).
+- The web app's DDSP tab persists engine/model/slider/length settings in
+  `localStorage` (`echo-ddsp-settings`), shows a **Bridge offline** state with
+  the setup command when the bridge is not running, and lets you override the
+  bridge URL with `localStorage['echo-ddsp-bridge-url']` or
+  `window.ECHO_DDSP_BRIDGE`.
 
 ## Controls
 

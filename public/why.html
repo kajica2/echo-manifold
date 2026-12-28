@@ -423,6 +423,16 @@
         text-transform: uppercase; color: var(--faint);
     }
     html[data-theme="light"] .intent .iglyph { filter: brightness(0.78) saturate(1.25); }
+    .flow-cards { margin-top: 4px; }
+    .intent .ipractice {
+        border-top: 1px dashed var(--hairline); padding-top: 10px;
+        font-family: var(--font-mono); font-size: 9.5px; line-height: 1.7; letter-spacing: 0.02em;
+        color: var(--dim);
+    }
+    .intent .ipractice b {
+        display: block; margin-bottom: 4px; font-weight: 500; font-size: 7.5px;
+        letter-spacing: 0.2em; text-transform: uppercase; color: var(--ic, var(--cyan));
+    }
 
     /* ---- Formulas ---- */
     .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -723,7 +733,7 @@
                 <div class="hero-facts">
                     <span><i></i>Free · MIT</span>
                     <span><i></i>Works offline</span>
-                    <span><i></i>5 intent sessions</span>
+                    <span><i></i>10 intent sessions</span>
                     <span><i></i>MP3 &amp; WAV export</span>
                     <span><i></i>Nothing to install</span>
                 </div>
@@ -1001,6 +1011,58 @@
                     <span class="istart" aria-hidden="true">Start session →</span>
                 </a>
             </div>
+            <div class="section-head reveal" style="margin-top: clamp(44px, 6vw, 72px); margin-bottom: 22px;">
+                <p class="kicker">Improvisation · Five modes of creative flow</p>
+                <h2 style="font-size: clamp(26px, 3.4vw, 40px);">Backdrops for practicing improvisation.</h2>
+                <p class="lead" style="margin-top: 14px; font-size: 14.5px;">One constraint per mode — listen, lock to a pulse, trade phrases, shape texture, then build and release. Pick a card and start playing; each mode stays open-ended, or combine it with a timed sitting when you want a hard stop.</p>
+            </div>
+            <div class="session-cards flow-cards">
+                <a class="intent reveal" href="./?intent=flow-listen" style="--ic:#38bdf8" aria-label="Start the Listen improvisation mode in ECHO">
+                    <div class="iglyph" aria-hidden="true">◌</div>
+                    <div class="iname">Listen</div>
+                    <div class="itag">Receive before you play</div>
+                    <p>Low, spacious ambient tones that leave room to hear what is already sounding.</p>
+                    <span class="ipractice"><b>Practice</b>Wait two full breaths. Answer with one long tone, then leave space.</span>
+                    <span class="imeta">Dark Matter · ∞ Ambient · open-ended</span>
+                    <span class="istart" aria-hidden="true">Start mode →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=flow-pulse" style="--ic:#fb923c" aria-label="Start the Pulse improvisation mode in ECHO">
+                    <div class="iglyph" aria-hidden="true">∿</div>
+                    <div class="iname">Pulse</div>
+                    <div class="itag">Lock to the grid, then dance around it</div>
+                    <p>Tight Euclidean polyrhythms — a steady frame for rhythmic improvisation.</p>
+                    <span class="ipractice"><b>Practice</b>Tap one rhythm on a single sound. Add a second voice, then take one away.</span>
+                    <span class="imeta">Vortex 3-6-9 · ◴ Euclidean · open-ended</span>
+                    <span class="istart" aria-hidden="true">Start mode →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=flow-weave" style="--ic:#a855f7" aria-label="Start the Weave improvisation mode in ECHO">
+                    <div class="iglyph" aria-hidden="true">⇄</div>
+                    <div class="iname">Weave</div>
+                    <div class="itag">Trade phrases. Leave room for the reply.</div>
+                    <p>A melody with memory — weighted Markov motion moves with you instead of repeating.</p>
+                    <span class="ipractice"><b>Practice</b>Play a two-bar idea. Stop completely. Answer what the engine offers back.</span>
+                    <span class="imeta">The Present · ⇄ Markov · open-ended</span>
+                    <span class="istart" aria-hidden="true">Start mode →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=flow-drift" style="--ic:#34d399" aria-label="Start the Drift improvisation mode in ECHO">
+                    <div class="iglyph" aria-hidden="true">↝</div>
+                    <div class="iname">Drift</div>
+                    <div class="itag">Forget melody. Shape the air.</div>
+                    <p>Lorenz chaos with Perlin Drift slowly turning the timbre and motion underneath you.</p>
+                    <span class="ipractice"><b>Practice</b>No melody for a minute — work only with texture, dynamics and articulation.</span>
+                    <span class="imeta">Duality · @ Chaos + Drift · open-ended</span>
+                    <span class="istart" aria-hidden="true">Start mode →</span>
+                </a>
+                <a class="intent reveal" href="./?intent=flow-surge" style="--ic:#f43f5e" aria-label="Start the Surge improvisation mode in ECHO">
+                    <div class="iglyph" aria-hidden="true">▲</div>
+                    <div class="iname">Surge</div>
+                    <div class="itag">Start restrained. Push to the edge. Land it.</div>
+                    <p>A Turing shift register that follows Thermal — lock into a loop, then let it evolve and peak.</p>
+                    <span class="ipractice"><b>Practice</b>Begin quiet and locked. Raise the intensity in waves, peak once, then let it fall away.</span>
+                    <span class="imeta">Radiant Energy · ⊞ Turing · open-ended</span>
+                    <span class="istart" aria-hidden="true">Start mode →</span>
+                </a>
+            </div>
             <p class="session-note reveal">Pick a card to launch it straight in the app · sessions remember your last intent · keep the screen awake while active · every macro stays adjustable · press ENGAGE or Null to end at any time.</p>
         </div>
     </section>
@@ -1066,12 +1128,14 @@
                     <span class="pill"><b>MP3</b> · 128–320 kbps · free-form</span>
                     <span class="pill"><b>WAV</b> · 16-bit stereo · 15/30/60s</span>
                     <span class="pill"><b>Presets</b> · saved &amp; shareable</span>
+                    <span class="pill"><b>DDSP VST</b> · optional local bridge · macOS</span>
                 </div>
                 <ul class="spec-list">
                     <li><span>Record</span><strong>One red button in the header. Live timer included.</strong></li>
                     <li><span>On stop</span><strong>Encoded on your device and downloaded automatically.</strong></li>
                     <li><span>Format</span><strong>Ready-to-use MP3, or lossless 16-bit stereo WAV for the DAW.</strong></li>
-                    <li><span>Privacy</span><strong>Nothing is uploaded. Audio never leaves your browser.</strong></li>
+                    <li><span>Privacy</span><strong>Nothing is uploaded. Audio never leaves your browser unless you opt into the local DDSP bridge, which talks only to 127.0.0.1 on your own Mac.</strong></li>
+                    <li><span>DDSP</span><strong>Optional neural timbre transfer and instrument playback through Magenta's DDSP-VST and other auto-detected Audio Units, hosted by a local script on macOS.</strong></li>
                     <li><span>Cost</span><strong>Free, MIT licensed, no watermark, no export limits.</strong></li>
                 </ul>
             </div>
@@ -1217,7 +1281,7 @@
                 </details>
                 <details class="reveal">
                     <summary>What are intent sessions?</summary>
-                    <div class="answer">Intent sessions are one-tap presets for a mood rather than a sound. <strong>Meditation</strong>, <strong>Awareness</strong> and <strong>Calm Abiding</strong> pick a fitting formula, generative mode and macro balance and hold it steady until you stop; <strong>Timed Session</strong> adds a 5–60 minute arc that fades out on its own; <strong>Random</strong> rolls a fresh coherent combination each time. You can keep tweaking every slider while a session runs, and ECHO remembers your last intent so you can resume it in one tap.</div>
+                    <div class="answer">Intent sessions are one-tap presets for a mood rather than a sound. <strong>Meditation</strong>, <strong>Awareness</strong> and <strong>Calm Abiding</strong> pick a fitting formula, generative mode and macro balance and hold it steady until you stop; <strong>Timed Session</strong> adds a 5–60 minute arc that fades out on its own; <strong>Random</strong> rolls a fresh coherent combination each time. The five <strong>Improvisation</strong> modes — <strong>Listen</strong>, <strong>Pulse</strong>, <strong>Weave</strong>, <strong>Drift</strong> and <strong>Surge</strong> — are open-ended backdrops for playing along, each with a different musical constraint and a one-line practice prompt. You can keep tweaking every slider while a session runs, and ECHO remembers your last intent so you can resume it in one tap.</div>
                 </details>
                 <details class="reveal">
                     <summary>What does "no samples" mean?</summary>
@@ -1236,8 +1300,12 @@
                     <div class="answer">The <strong>REC</strong> button in the header records free-form — press it to start, press it again to stop, and an MP3 (128–320 kbps, 192 default) downloads automatically. The Export pane additionally renders fixed-length 16-bit stereo WAV files (15, 30 or 60 seconds). All encoding happens locally in your browser, with MP3 encoding offloaded to a worker so the UI stays responsive.</div>
                 </details>
                 <details class="reveal">
+                    <summary>Can I run ECHO through a VST like DDSP?</summary>
+                    <div class="answer">Yes, optionally on macOS. Browsers can't load native plugins, so the repo includes a local bridge (<span class="mono">python3 scripts/ddsp_bridge.py</span>) that auto-detects installed Audio Unit instruments and hosts Magenta's <strong>DDSP-VST</strong> (DDSP Effect + DDSP Synth) on 127.0.0.1. Open <strong>? → DDSP</strong>: DDSP Effect transforms a few seconds of live output across 11 embedded (and any user-trained) timbre models, while DDSP Synth and other detected AU instruments play an auto-generated phrase — then the 44.1 kHz stereo WAV downloads automatically. Without the bridge, ECHO stays fully browser-only.</div>
+                </details>
+                <details class="reveal">
                     <summary>Is my audio or data sent anywhere?</summary>
-                    <div class="answer">No. There is no backend and no analytics on your audio. Presets and preferences stay in your browser's local storage, and the only way anything leaves your device is when you choose to share a preset link or download a file.</div>
+                    <div class="answer">No. There is no backend and no analytics on your audio. Presets and preferences stay in your browser's local storage, and the only way anything leaves your device is when you choose to share a preset link, download a file, or opt into the local DDSP bridge on your own machine.</div>
                 </details>
                 <details class="reveal">
                     <summary>Can I self-host it or fork it?</summary>

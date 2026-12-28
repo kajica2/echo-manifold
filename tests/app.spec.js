@@ -237,6 +237,285 @@ test('responsive: no horizontal overflow on app and marketing page', async ({ pa
   }
 });
 
+test('creative flow: five improvisation modes in sessions, deep links and marketing', async ({ page }) => {
+  await enterApp(page);
+  await page.click('#session-btn');
+  await expect(page.locator('#session-grid .session-group-title')).toContainText('Five Modes of Creative Flow');
+  await expect(page.locator('.intent-card[data-intent^="flow-"]')).toHaveCount(5);
+  await expect(page.locator('.intent-card[data-intent^="flow-"] .intent-practice')).toHaveCount(5);
+  await expect(page.locator('.intent-card[data-intent="flow-listen"] .intent-name')).toHaveText('Listen');
+  await expect(page.locator('.intent-card[data-intent="flow-surge"] .intent-practice')).toContainText('Raise the intensity');
+
+  await page.click('[data-intent-start="flow-pulse"]');
+  await expect.poll(() => page.evaluate(() => ({
+    playing: state.isPlaying, mode: state.genMode, drift: state.drift,
+    active: state.active && state.active.id, label: activeSession && activeSession.label,
+  }))).toEqual({ playing: true, mode: 'euclid', drift: false, active: 'v369', label: 'Pulse' });
+
+  await page.click('#session-btn');
+  await page.click('[data-intent-start="flow-drift"]');
+  await expect.poll(() => page.evaluate(() => ({
+    playing: state.isPlaying, mode: state.genMode, drift: state.drift,
+    active: state.active && state.active.id, label: activeSession && activeSession.label, timer: !!driftTimer,
+  }))).toEqual({ playing: true, mode: 'chaos', drift: true, active: 'dy', label: 'Drift', timer: true });
+  await expect(page.locator('#gen-mode-btn')).toHaveClass(/drift-on/);
+
+  await page.goto('/echo-manifold/?intent=flow-weave');
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => ({
+    label: activeSession && activeSession.label, active: state.active && state.active.id,
+    mode: state.genMode, drift: state.drift,
+  }))).toEqual({ label: 'Weave', active: 'tn', mode: 'markov', drift: false });
+
+  await page.goto('/echo-manifold/why.html');
+  await expect(page.locator('a.intent[href^="./?intent=flow-"]')).toHaveCount(5);
+  await page.click('a.intent[href="./?intent=flow-listen"]');
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => ({
+    label: activeSession && activeSession.label, active: state.active && state.active.id,
+    mode: state.genMode, drift: state.drift,
+  }))).toEqual({ label: 'Listen', active: 'dm', mode: 'eno', drift: false });
+});
+
+test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
+  await enterApp(page);
+  const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Expose-Headers': 'X-ECHO-DDSP-Model, X-ECHO-DDSP-Duration, X-ECHO-DDSP-Elapsed, X-ECHO-DDSP-Peak, X-ECHO-DDSP-Silent',
+  };
+  const wav = Buffer.alloc(44 + 4096);
+  wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVE', 8);
+  wav.write('fmt ', 12); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(2, 22);
+  wav.writeUInt32LE(44100, 24); wav.writeUInt32LE(44100 * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(4096, 40);
+  for (let i = 44; i < wav.length; i += 2) wav.writeInt16LE(Math.round(Math.sin(i / 12) * 8000), i);
+
+  let renderPayload = null;
+  const mockBridge = async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { ...cors, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' } });
+      return;
+    }
+    if (req.url().endsWith('/health')) {
+      await route.fulfill({
+        status: 200, contentType: 'application/json', headers: cors,
+        body: JSON.stringify({ ok: true, service: 'echo-ddsp-bridge', plugin: { installed: true, name: 'DDSP Effect', version: '1.1.0' }, models: models.map(name => ({ name })) }),
+      });
+    } else if (req.url().endsWith('/render')) {
+      renderPayload = req.postDataJSON();
+      await route.fulfill({
+        status: 200, contentType: 'audio/wav',
+        headers: { ...cors, 'X-ECHO-DDSP-Model': renderPayload.model, 'X-ECHO-DDSP-Duration': '6.5', 'X-ECHO-DDSP-Elapsed': '6', 'X-ECHO-DDSP-Peak': '0.8', 'X-ECHO-DDSP-Silent': 'false' },
+        body: wav,
+      });
+    } else {
+      await route.fulfill({ status: 404, headers: cors, body: '{}' });
+    }
+  };
+  await page.route('http://127.0.0.1:8721/**', mockBridge);
+
+  await page.click('#info-btn');
+  await page.click('#tab-export');
+  await page.click('#ddsp-open-link');
+  await expect(page.locator('#pane-ddsp')).toBeVisible();
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online');
+  await expect(page.locator('#ddsp-status')).toContainText('DDSP Effect v1.1.0');
+  await expect(page.locator('#ddsp-models .ddsp-model')).toHaveCount(11);
+  await expect(page.locator('#ddsp-render-btn')).toBeEnabled();
+
+  await page.click('.ddsp-model[data-ddsp-model="Violin"]');
+  expect(await page.locator('.ddsp-model[data-ddsp-model="Violin"]').getAttribute('aria-checked')).toBe('true');
+  await page.locator('#ddsp-pitch_shift').evaluate((el) => { el.value = '12'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#ddsp-out-pitch_shift')).toHaveText('12 st');
+  await page.click('.ddsp-length[data-ddsp-length="5"]');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('echo-ddsp-settings')));
+  expect(saved).toMatchObject({ model: 'Violin', length: 5, pitch_shift: 12 });
+
+  const dlPromise = page.waitForEvent('download', { timeout: 30000 });
+  await page.click('#ddsp-render-btn');
+  const dl = await dlPromise;
+  const file = testInfo.outputPath('ddsp-render.wav');
+  await dl.saveAs(file);
+  const buf = fs.readFileSync(file);
+  expect(buf.subarray(0, 4).toString()).toBe('RIFF');
+  expect(buf.subarray(8, 12).toString()).toBe('WAVE');
+  expect(buf.length).toBe(wav.length);
+  expect(dl.suggestedFilename()).toMatch(/^echo-d0-ddsp-violin-5s-.*\.wav$/);
+  expect(renderPayload.model).toBe('Violin');
+  expect(renderPayload.wav.startsWith('data:audio/wav;base64,')).toBe(true);
+  expect(renderPayload.params.pitch_shift).toBeCloseTo(0.75, 5);
+  expect(renderPayload.params.output_gain).toBeCloseTo(0.95, 5);
+  expect(renderPayload.params.harmonics).toBeCloseTo(1, 5);
+  await expect.poll(() => page.locator('#toast').textContent(), { timeout: 10000 }).toContain('DDSP');
+  await expect(page.locator('#ddsp-render-status')).toContainText('Saved');
+  await expect(page.locator('#ddsp-render-status')).toContainText('Violin');
+
+  // Settings survive a reload and the bridge reconnects on open.
+  await page.reload();
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await page.click('#enter-btn');
+  await page.click('#info-btn');
+  await page.click('#tab-ddsp');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online');
+  await expect(page.locator('#ddsp-pitch_shift')).toHaveValue('12');
+  await expect(page.locator('.ddsp-model[data-ddsp-model="Violin"]')).toHaveAttribute('aria-checked', 'true');
+
+  // Bridge offline: helpful setup block appears and render is disabled.
+  await page.unroute('http://127.0.0.1:8721/**');
+  await page.route('http://127.0.0.1:8721/**', (route) => route.abort('connectionrefused'));
+  await page.click('#ddsp-recheck');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge offline');
+  await expect(page.locator('#ddsp-help')).toBeVisible();
+  await expect(page.locator('#ddsp-cmd-text')).toHaveText('python3 scripts/ddsp_bridge.py');
+  await expect(page.locator('#ddsp-render-btn')).toBeDisabled();
+});
+
+test('DDSP: auto-detects instruments, user models and renders instruments without capture', async ({ page }, testInfo) => {
+  await enterApp(page);
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  const engines = [
+    { name: 'DDSP Effect', manufacturer: 'Magenta', version: '1.1.0', kind: 'effect', ddsp: true },
+    { name: 'DDSP Synth', manufacturer: 'Magenta', version: '1.1.0', kind: 'instrument', ddsp: true },
+    { name: 'bx_oberhausen', manufacturer: 'Plugin Alliance', version: '1.6.1', kind: 'instrument', ddsp: false },
+  ];
+  const baseModels = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
+  const models = [...baseModels, 'MyVoice'].map((name, i) => ({
+    name, timestamp: `2026-01-01T00:00:${String(i).padStart(2, '0')}`, source: name === 'MyVoice' ? 'user' : 'embedded',
+  }));
+  const detected = {
+    auInstruments: [engines[1], engines[2]],
+    auInstrumentCount: 2,
+    vst3: [
+      { name: 'DDSP Effect', ddsp: true }, { name: 'DDSP Synth', ddsp: true },
+      { name: 'bx_oberhausen', ddsp: false }, { name: 'FabFilter Pro-Q 4', ddsp: false },
+    ],
+    vst3Count: 4,
+    vst3Instruments: ['DDSP Synth', 'bx_oberhausen'],
+  };
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Expose-Headers': 'X-ECHO-DDSP-Engine, X-ECHO-DDSP-Kind, X-ECHO-DDSP-Model, X-ECHO-DDSP-Duration, X-ECHO-DDSP-Elapsed, X-ECHO-DDSP-Peak, X-ECHO-DDSP-Silent',
+  };
+  const wav = Buffer.alloc(44 + 2048);
+  wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVE', 8);
+  wav.write('fmt ', 12); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(2, 22);
+  wav.writeUInt32LE(44100, 24); wav.writeUInt32LE(44100 * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(2048, 40);
+
+  const payloads = [];
+  await page.route('http://127.0.0.1:8721/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { ...cors, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' } });
+      return;
+    }
+    if (req.url().endsWith('/health')) {
+      await route.fulfill({
+        status: 200, contentType: 'application/json', headers: cors,
+        body: JSON.stringify({
+          ok: true, plugin: { installed: true, name: 'DDSP Effect', version: '1.1.0' },
+          models, engines, detected,
+        }),
+      });
+    } else if (req.url().endsWith('/render')) {
+      const payload = req.postDataJSON();
+      payloads.push(payload);
+      const eng = engines.find(e => e.name === payload.engine) || engines[0];
+      await route.fulfill({
+        status: 200, contentType: 'audio/wav',
+        headers: {
+          ...cors,
+          'X-ECHO-DDSP-Engine': payload.engine,
+          'X-ECHO-DDSP-Kind': eng.kind,
+          'X-ECHO-DDSP-Model': payload.model || '',
+          'X-ECHO-DDSP-Duration': '6.5', 'X-ECHO-DDSP-Elapsed': '5',
+          'X-ECHO-DDSP-Peak': '0.5', 'X-ECHO-DDSP-Silent': 'false',
+        },
+        body: wav,
+      });
+    } else {
+      await route.fulfill({ status: 404, headers: cors, body: '{}' });
+    }
+  });
+
+  await page.click('#info-btn');
+  await page.click('#tab-ddsp');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online');
+  await expect(page.locator('#ddsp-status')).toContainText('3 engines');
+  await expect(page.locator('#ddsp-status')).toContainText('12 models');
+  await expect(page.locator('#ddsp-engine option')).toHaveCount(3);
+  await expect(page.locator('#ddsp-models .ddsp-model')).toHaveCount(12);
+  await expect(page.locator('.ddsp-model[data-ddsp-model="MyVoice"]')).toHaveAttribute('data-ddsp-source', 'user');
+  await expect(page.locator('#ddsp-detected-summary')).toContainText('2 AU instruments · 4 VST3 bundles');
+  await page.click('#ddsp-detected summary');
+  await expect(page.locator('#ddsp-detected-list')).toContainText('bx_oberhausen');
+  await expect(page.locator('#ddsp-detected-list')).toContainText('DDSP Synth');
+  await expect(page.locator('#ddsp-detected-list')).toContainText('FabFilter Pro-Q 4');
+
+  // DDSP Synth: instrument mode, user-trained model, envelope control, no capture.
+  await page.selectOption('#ddsp-engine', 'DDSP Synth');
+  await expect(page.locator('#ddsp-model-section')).toBeVisible();
+  await expect(page.locator('#ddsp-shape-section')).toBeVisible();
+  expect(await page.locator('.ddsp-field[data-ddsp-key="attack"]').evaluate((el) => el.hidden)).toBe(false);
+  await expect(page.locator('#ddsp-render-btn')).toHaveText('Render with DDSP Synth');
+  await expect(page.locator('#ddsp-engine-note')).toContainText('DDSP Synth is an instrument');
+  await page.click('.ddsp-model[data-ddsp-model="MyVoice"]');
+  await page.locator('#ddsp-release').evaluate((el) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#ddsp-out-release')).toHaveText('2.00 s');
+  const dlPromise = page.waitForEvent('download', { timeout: 10000 });
+  await page.click('#ddsp-render-btn');
+  const dl = await dlPromise;
+  const file = testInfo.outputPath('ddsp-synth.wav');
+  await dl.saveAs(file);
+  expect(fs.readFileSync(file).subarray(0, 4).toString()).toBe('RIFF');
+  expect(dl.suggestedFilename()).toMatch(/^echo-(d0|silent)-ddsp-synth-myvoice-5s-.*\.wav$/);
+  expect(payloads[0].engine).toBe('DDSP Synth');
+  expect(payloads[0].model).toBe('MyVoice');
+  expect(payloads[0].duration).toBe(5);
+  expect(payloads[0].wav).toBeUndefined();
+  expect(payloads[0].params.release).toBeCloseTo((2 - 0.1) / 4.9, 4);
+  expect(payloads[0].params.output_gain).toBeCloseTo(0.95, 5);
+  await expect(page.locator('#ddsp-render-status')).toContainText('DDSP Synth · MyVoice');
+  await expect.poll(() => page.locator('#toast').textContent(), { timeout: 10000 }).toContain('MyVoice');
+
+  // Generic AU instrument: model/shape hidden, auto phrase, render length.
+  await page.selectOption('#ddsp-engine', 'bx_oberhausen');
+  await expect(page.locator('#ddsp-model-section')).toBeHidden();
+  await expect(page.locator('#ddsp-shape-section')).toBeHidden();
+  await expect(page.locator('#ddsp-render-btn')).toHaveText('Render with bx_oberhausen');
+  await expect(page.locator('#ddsp-engine-note')).toContainText('bx_oberhausen is an Audio Unit instrument');
+  await expect(page.locator('#ddsp-length-heading')).toHaveText('Render length');
+  await page.click('.ddsp-length[data-ddsp-length="10"]');
+  const dl2Promise = page.waitForEvent('download', { timeout: 10000 });
+  await page.click('#ddsp-render-btn');
+  const dl2 = await dl2Promise;
+  expect(dl2.suggestedFilename()).toMatch(/^echo-(d0|silent)-bx-oberhausen-10s-.*\.wav$/);
+  expect(payloads[1].engine).toBe('bx_oberhausen');
+  expect(payloads[1].model).toBeUndefined();
+  expect(payloads[1].duration).toBe(10);
+  expect(payloads[1].wav).toBeUndefined();
+  await expect(page.locator('#ddsp-render-status')).toContainText('bx_oberhausen');
+  await expect.poll(() => page.locator('#toast').textContent(), { timeout: 10000 }).toContain('Rendered');
+
+  // Engine + user model survive reload and reconnect.
+  await page.reload();
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await page.click('#enter-btn');
+  await page.click('#info-btn');
+  await page.click('#tab-ddsp');
+  await expect(page.locator('#ddsp-status')).toContainText('Bridge online');
+  await expect(page.locator('#ddsp-engine')).toHaveValue('bx_oberhausen');
+  await expect(page.locator('#ddsp-model-section')).toBeHidden();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('echo-ddsp-settings')));
+  expect(saved).toMatchObject({ engine: 'bx_oberhausen', model: 'MyVoice', length: 10 });
+});
+
 test('PWA service worker precaches core offline assets', async ({ request }) => {
   const res = await request.get('/echo-manifold/sw.js');
   expect(res.ok()).toBe(true);

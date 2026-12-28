@@ -5,6 +5,8 @@ dist-dev/
 .vercel/
 .DS_Store
 *.log
+scripts/bin/
+__pycache__/
 npm-debug.log*
 .env
 .env.local
