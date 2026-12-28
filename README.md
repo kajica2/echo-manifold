@@ -62,6 +62,10 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   The **DDSP** tab captures a short WAV for DDSP Effect (no capture needed
   for instruments), renders through the loopback bridge, and auto-downloads
   the 44.1 kHz 16-bit stereo WAV.
+- **Base frequency tuning** — enter a 3-digit reference in the header/dock
+  Tune cluster (100–999 Hz, default 432); every formula and generative mode
+  scales by `base / 432`, semitone Tune transposes on top, the status pill
+  updates (`528HZ ALIGNED`), and the setting persists with sessions/presets/URLs.
 - **Per-frame visualizer** that maps the active formula to a Canvas 2D
   shape (black hole, DNA helix, torus, cymatics, chaos attractor, etc.)
 - **Installable PWA** — works offline with no runtime CDN; light / dark themes
@@ -200,6 +204,7 @@ How it works:
 | `←` / `→` | Previous / next formula |
 | `↑` / `↓` | Global tune (semitones) |
 | `Space` / `Enter` | Engage / Null |
+| **Base Hz** | Enter any 3-digit reference (100–999 Hz); all formula frequencies scale by base/432 (default 432), semitone Tune stacks on top |
 
 | Slider | Effect |
 |---|---|

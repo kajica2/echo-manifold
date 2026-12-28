@@ -650,8 +650,21 @@
         .pill-null:hover { color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.05); box-shadow: 0 0 24px rgba(248,113,113,0.12); transform: translateY(-1px); }
         .pill-null:active { transform: scale(0.96); }
 
-        .tune-ctl { display: flex; align-items: center; gap: 6px; flex: none; }
-        .tune-ctl .lbl { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.22em; color: var(--text-faint); margin-right: 2px; }
+        .tune-ctl { display: flex; align-items: center; gap: 5px; flex: none; }
+        .tune-ctl .lbl { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.22em; color: var(--text-faint); margin-right: 1px; }
+        .tune-base-wrap { display: inline-flex; align-items: center; gap: 3px; }
+        .tune-unit { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.1em; color: var(--text-faint); }
+        .tune-input {
+            width: 38px; padding: 5px 0;
+            font-family: var(--font-mono); font-size: 9px; color: var(--cyan);
+            text-align: center; outline: none; cursor: text;
+            background: var(--tune-val-bg); border: 1px solid var(--hairline-soft);
+            border-radius: 999px;
+            transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+        }
+        .tune-input:hover { border-color: var(--ctl-border-hover); }
+        .tune-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 22%, transparent); }
+        .tune-input.invalid { border-color: #f87171; color: #f87171; }
         .tune-btn {
             width: 44px; height: 44px;
             display: grid; place-items: center;
@@ -1398,6 +1411,7 @@
                             <p class="sheet-p">3-6-9 Vortex, Resonance, Radiant Energy.</p>
                             <h3 class="sheet-h3" style="margin-top: 18px;">Shortcuts</h3>
                             <p class="sheet-p"><strong>← / →</strong> formulas · <strong>↑ / ↓</strong> tune · <strong>Space</strong> engage / null · <strong>M</strong> mode picker · <strong>?</strong> this guide</p>
+                            <p class="sheet-p"><strong>Base Hz</strong> accepts any 3-digit frequency (100–999). 432 is the default reference; all formulas scale relative to it, and semitone Tune transposes on top.</p>
                         </div>
                     </div>
                 </div>
@@ -1512,8 +1526,8 @@
                 <span class="brand-echo">ECHO</span>
                 <span class="brand-ver">5.0</span>
                 <span class="brand-tag hidden lg:inline">AETHER · MANIFOLD</span>
-                <div id="status-tag" class="status-pill hidden xl:inline-flex">
-                    <i></i>432HZ ALIGNED
+                <div id="status-tag" class="status-pill hidden xl:inline-flex" title="Base frequency: 432 Hz">
+                    <i></i><span id="status-tag-text">432HZ ALIGNED</span>
                 </div>
             </div>
 
@@ -1548,6 +1562,11 @@
                 <!-- Global tune (relocated to studio dock below 768px) -->
                 <div id="header-tune-slot" style="display:flex; align-items:center;">
                     <div class="tune-ctl" id="tune-ctl">
+                        <label class="lbl" for="base-freq-input" title="Base frequency in hertz (100–999)">Base</label>
+                        <span class="tune-base-wrap">
+                            <input id="base-freq-input" class="tune-val tune-input" type="text" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" value="432" autocomplete="off" spellcheck="false" aria-label="Base frequency in hertz, 3 digits" title="Base frequency (Hz) — enter 3 digits">
+                            <span class="tune-unit" aria-hidden="true">Hz</span>
+                        </span>
                         <span class="lbl">Tune</span>
                         <button id="tune-down" class="tune-btn" aria-label="Tune down">−</button>
                         <span id="tune-display" class="tune-val">0</span>
@@ -1797,6 +1816,7 @@
             resonance: 0.5,
             density: 0.5,
             tuning: 0,
+            baseFreq: 432,
             genMode: 'eno',
             drift: false,
             fftData: new Uint8Array(256),
@@ -1817,6 +1837,7 @@
                 genMode: state.genMode,
                 drift: !!state.drift,
                 tuning: state.tuning,
+                baseFreq: state.baseFreq,
                 volume: state.volume,
                 temperature: state.temperature,
                 polarity: state.polarity,
@@ -1836,6 +1857,15 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshotState())); } catch (e) {}
         }
         window.addEventListener('beforeunload', flushState);
+
+        // Global pitch ratio: semitone Tune × base-frequency reference (432 Hz default).
+        function baseFreqMult() {
+            const hz = Number.isFinite(state.baseFreq) ? state.baseFreq : 432;
+            return hz / 432;
+        }
+        function tuneRatio(semitones) {
+            return Math.pow(2, (semitones || 0) / 12) * baseFreqMult();
+        }
 
         const allFormulas = Object.entries(SECTIONS).reduce((acc, [secKey, sec]) => {
             return [...acc, ...sec.formulas.map(f => ({ ...f, section: secKey }))];
@@ -1936,7 +1966,7 @@
             spawnEnoNote() {
                 if (!this.ctx) return;
                 const rootBase = state.active ? state.active.freq : 432;
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
                 const root = rootBase * tMult;
                 const ratios = [1, 9/8, 5/4, 3/2, 5/3, 15/8, 2];
                 const ratio = ratios[Math.floor(Math.random() * ratios.length)];
@@ -1990,7 +2020,7 @@
                 const stepTime = (60 / bpm) * 1000 / 4;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
                 const root = rootBase * tMult;
 
                 const p1 = this.getEuclidPattern(8, 3);
@@ -2054,7 +2084,7 @@
                 this.chaos.z += dz;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
                 const root = rootBase * tMult;
 
                 const scaleIndex = Math.abs(Math.floor(this.chaos.x)) % 7;
@@ -2098,7 +2128,7 @@
                 if (state.genMode !== 'phi' || !state.isPlaying) return;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
                 const root = rootBase * tMult;
 
                 this.spawnPhiNote(root);
@@ -2146,7 +2176,7 @@
                 const stepTime = (60 / bpm) * 1000;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
                 const root = rootBase * tMult;
 
                 const nextCells = [];
@@ -2231,7 +2261,7 @@
                 this.turing.reg = ((reg >>> 1) | (feedback << 15)) & 0xFFFF;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const root = rootBase * Math.pow(2, effectiveValue('tune') / 12);
+                const root = rootBase * tuneRatio(effectiveValue('tune'));
                 const degrees = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24, 26];
                 const nibble = (reg >> 4) & 0x0F;
                 const freq = root * Math.pow(2, degrees[nibble] / 12);
@@ -2285,7 +2315,7 @@
                 this.markov.degree = next;
 
                 const rootBase = state.active ? state.active.freq : 432;
-                const root = rootBase * Math.pow(2, effectiveValue('tune') / 12);
+                const root = rootBase * tuneRatio(effectiveValue('tune'));
                 const octaveUp = Math.random() < 0.10 + effTemp * 0.14 ? 12 : 0;
                 const freq = root * Math.pow(2, (scale[next] + octaveUp) / 12);
 
@@ -2307,7 +2337,7 @@
                 const base = formula.freq;
                 const fm = formula.fm || 1;
 
-                const tMult = Math.pow(2, state.tuning / 12);
+                const tMult = tuneRatio(state.tuning);
 
                 const createOsc = (freq, panVal) => {
                     const car = this.ctx.createOscillator();
@@ -2412,7 +2442,7 @@
                 ['A', 'B'].forEach(key => {
                     const layer = this.layers[key];
                     const fmMult = 0.2 + effTemp * 2.0;
-                    const tMult = Math.pow(2, effTune / 12);
+                    const tMult = tuneRatio(effTune);
 
                     layer.modGains.forEach(item => {
                         try { item.node.gain.setTargetAtTime(item.base * fmMult, this.ctx.currentTime, 0.1); } catch(e) {}
@@ -2540,7 +2570,7 @@
 
             const ctx = audio.ctx;
             const now = ctx.currentTime;
-            const freq = (f.freq || 432) * Math.pow(2, (state.tuning || 0) / 12);
+            const freq = (f.freq || 432) * tuneRatio(state.tuning || 0);
 
             const osc = ctx.createOscillator();
             osc.type = 'sine';
@@ -3267,6 +3297,59 @@
             audio.sync();
             saveState();
         };
+
+        /* ---- Base frequency (3-digit Hz reference, 100–999) ---- */
+        (function wireBaseFreq() {
+            const input = document.getElementById('base-freq-input');
+            if (!input) return;
+            const revert = (showWarning) => {
+                input.value = String(state.baseFreq);
+                input.classList.remove('invalid');
+                if (showWarning) showToast('Enter a 3-digit base frequency (100–999 Hz)');
+            };
+            const commit = () => {
+                const digits = input.value.replace(/\D/g, '').slice(0, 3);
+                const n = Number(digits);
+                if (digits.length === 3 && n >= 100 && n <= 999) {
+                    setBaseFreq(n);
+                    input.classList.remove('invalid');
+                } else {
+                    revert(true);
+                }
+            };
+            input.addEventListener('input', () => {
+                const cleaned = input.value.replace(/\D/g, '').slice(0, 3);
+                if (cleaned !== input.value) input.value = cleaned;
+                if (cleaned.length === 3) {
+                    const n = Number(cleaned);
+                    if (n >= 100 && n <= 999) {
+                        input.classList.remove('invalid');
+                        setBaseFreq(n);
+                    } else {
+                        input.classList.add('invalid');
+                    }
+                } else {
+                    input.classList.toggle('invalid', cleaned.length > 0);
+                }
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commit();
+                    input.blur();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    revert(false);
+                    input.blur();
+                }
+            });
+            input.addEventListener('blur', () => {
+                if (input.value !== String(state.baseFreq)) commit();
+                else input.classList.remove('invalid');
+            });
+            input.addEventListener('focus', () => input.select());
+            input.value = String(state.baseFreq);
+        })();
 
         /* ---- Responsive relocation: tune lives in the island on md+, in the studio dock below ---- */
         (function relocateTune() {
@@ -5129,6 +5212,33 @@
             };
         }
 
+        function syncBaseFreqUi() {
+            const hz = Math.round(Number.isFinite(state.baseFreq) ? state.baseFreq : 432);
+            const input = document.getElementById('base-freq-input');
+            if (input && document.activeElement !== input) input.value = String(hz);
+            if (input) input.classList.remove('invalid');
+            const tagText = document.getElementById('status-tag-text');
+            if (tagText) tagText.textContent = `${hz}HZ ALIGNED`;
+            const tagWrap = document.getElementById('status-tag');
+            if (tagWrap) tagWrap.title = `Base frequency: ${hz} Hz`;
+        }
+
+        function setBaseFreq(hz, opts) {
+            const n = Math.round(Number(hz));
+            if (!Number.isFinite(n) || n < 100 || n > 999) return false;
+            state.baseFreq = n;
+            const input = document.getElementById('base-freq-input');
+            if (input) { input.value = String(n); input.classList.remove('invalid'); }
+            const tagText = document.getElementById('status-tag-text');
+            if (tagText) tagText.textContent = `${n}HZ ALIGNED`;
+            const tagWrap = document.getElementById('status-tag');
+            if (tagWrap) tagWrap.title = `Base frequency: ${n} Hz`;
+            if (typeof audio !== 'undefined' && audio && audio.init) audio.sync();
+            saveState();
+            if (!opts || !opts.silent) announce(`Base frequency ${n} hertz`);
+            return true;
+        }
+
         function syncMacroControls() {
             const setSlider = (ids, pct) => ids.forEach(id => {
                 const el = document.getElementById(id);
@@ -5144,6 +5254,7 @@
             const volM = document.getElementById('vol-label-m'); if (volM) volM.textContent = volPct;
             const tuneDisp = document.getElementById('tune-display');
             if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
+            syncBaseFreqUi();
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
         }
 
@@ -5568,6 +5679,7 @@
             state.genMode     = typeof blob.genMode === 'string' && GEN_MODES.includes(blob.genMode) ? blob.genMode : 'eno';
             state.drift       = !!blob.drift;
             state.tuning      = Number.isFinite(blob.tuning) ? Math.round(blob.tuning) : 0;
+            state.baseFreq    = Number.isFinite(blob.baseFreq) ? Math.min(999, Math.max(100, Math.round(blob.baseFreq))) : 432;
             state.volume      = Number.isFinite(blob.volume) ? clamp01(blob.volume) : 0.7;
             state.temperature = Number.isFinite(blob.temperature) ? clamp01(blob.temperature) : 0.5;
             state.polarity    = Number.isFinite(blob.polarity) ? clamp01(blob.polarity) : 0.5;
@@ -5591,6 +5703,7 @@
 
             const tuneDisp = document.getElementById('tune-display');
             if (tuneDisp) tuneDisp.textContent = (state.tuning > 0 ? '+' : '') + state.tuning;
+            syncBaseFreqUi();
 
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
             if (typeof syncDriftLayer === 'function') syncDriftLayer();

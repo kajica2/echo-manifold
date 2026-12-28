@@ -279,6 +279,55 @@ test('creative flow: five improvisation modes in sessions, deep links and market
   }))).toEqual({ label: 'Listen', active: 'dm', mode: 'eno', drift: false });
 });
 
+test('base frequency: 3-digit entry retunes engine, updates status and persists', async ({ page }) => {
+  await enterApp(page);
+  const freqOf = () => page.evaluate(() => audio.layers.A.tuners[0].node.frequency.value);
+  await expect(page.locator('#base-freq-input')).toHaveValue('432');
+  await expect(page.locator('#status-tag-text')).toHaveText('432HZ ALIGNED');
+  await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(216, 0);
+
+  await page.fill('#base-freq-input', '528');
+  await expect.poll(() => page.evaluate(() => state.baseFreq)).toBe(528);
+  await expect(page.locator('#status-tag-text')).toHaveText('528HZ ALIGNED');
+  await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(264, 0);
+
+  // Semitone Tune stacks on top of the base reference.
+  await page.click('#tune-up');
+  await expect(page.locator('#tune-display')).toHaveText('+1');
+  await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(264 * Math.pow(2, 1 / 12), 0);
+
+  // Invalid entries revert to the last valid value.
+  await page.fill('#base-freq-input', '99');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#base-freq-input')).toHaveValue('528');
+  expect(await page.evaluate(() => state.baseFreq)).toBe(528);
+  await expect.poll(() => page.locator('#toast').textContent()).toContain('3-digit');
+
+  await page.fill('#base-freq-input', '000');
+  await page.locator('#base-freq-input').blur();
+  await expect(page.locator('#base-freq-input')).toHaveValue('528');
+  expect(await page.evaluate(() => state.baseFreq)).toBe(528);
+
+  // Non-digits are stripped; a valid 3-digit number applies immediately.
+  await page.fill('#base-freq-input', '4x4');
+  await expect(page.locator('#base-freq-input')).toHaveValue('44');
+  await page.fill('#base-freq-input', '440');
+  await expect.poll(() => page.evaluate(() => state.baseFreq)).toBe(440);
+  await expect(page.locator('#status-tag-text')).toHaveText('440HZ ALIGNED');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(450);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('echo-state')).tuning)).toBe(1);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('echo-state')).baseFreq)).toBe(440);
+
+  await page.reload();
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await expect(page.locator('#base-freq-input')).toHaveValue('440');
+  await expect(page.locator('#status-tag-text')).toHaveText('440HZ ALIGNED');
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => state.baseFreq)).toBe(440);
+  await expect.poll(freqOf, { timeout: 3000 }).toBeCloseTo(216 * (440 / 432) * Math.pow(2, 1 / 12), 0);
+});
+
 test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
   await enterApp(page);
   const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
