@@ -390,6 +390,85 @@ test('tuning tab: welcome hint, harmonic presets and typed base stay in sync wit
   await expect(page.locator('#status-tag-text')).toHaveText('433HZ ALIGNED');
 });
 
+test('modulation matrix: slots route continuous sources to targets with bipolar depth and persist', async ({ page }) => {
+  await enterApp(page);
+  await page.click('#info-btn');
+  await page.click('#tab-mod');
+  await expect(page.locator('#pane-mod')).toBeVisible();
+  await expect(page.locator('#mod-slots .mod-slot')).toHaveCount(4);
+  await expect(page.locator('[data-mod-toggle="0"]')).toHaveAttribute('aria-checked', 'false');
+  expect(await page.evaluate(() => ({ timer: !!driftTimer, mod: audio.mod.temperature }))).toEqual({ timer: false, mod: 0 });
+
+  // Slot 1: Perlin → Thermal (default settings) — timer starts and offsets evolve smoothly.
+  await page.click('[data-mod-toggle="0"]');
+  await expect.poll(() => page.evaluate(() => state.modSlots[0].on)).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!driftTimer)).toBe(true);
+  await expect(page.locator('[data-mod-toggle="0"]')).toHaveAttribute('aria-checked', 'true');
+  const perlinSamples = await page.evaluate(async () => {
+    const vals = [];
+    for (let i = 0; i < 6; i++) { vals.push(audio.mod.temperature); await new Promise(r => setTimeout(r, 130)); }
+    return vals;
+  });
+  expect(Math.max(...perlinSamples.map(Math.abs))).toBeGreaterThan(0.001);
+  expect(new Set(perlinSamples.map(v => v.toFixed(4))).size).toBeGreaterThan(1);
+
+  // Slot 2: LFO Sine → Resonance depth 80 fast — filter Q swings around the 10 base.
+  await page.click('[data-mod-toggle="1"]');
+  await page.selectOption('[data-mod-source="1"]', 'lfo');
+  await page.selectOption('[data-mod-target="1"]', 'resonance');
+  await page.selectOption('[data-mod-rate="1"]', 'fast');
+  await page.locator('[data-mod-depth="1"]').evaluate((el) => { el.value = '80'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect.poll(() => page.evaluate(() => state.modSlots[1])).toMatchObject({ on: true, source: 'lfo', target: 'resonance', rate: 'fast', depth: 80 });
+  await expect(page.locator('[data-mod-depth-val="1"]')).toHaveText('+80%');
+  const qSamples = await page.evaluate(async () => {
+    const vals = [];
+    for (let i = 0; i < 10; i++) { vals.push(audio.filter.Q.value); await new Promise(r => setTimeout(r, 150)); }
+    return vals;
+  });
+  expect(Math.max(...qSamples) - Math.min(...qSamples)).toBeGreaterThan(0.15);
+  expect(Math.max(...qSamples)).toBeGreaterThan(9);
+  expect(Math.min(...qSamples)).toBeLessThan(11);
+
+  // Slot 3: negative depth on Tune uses the ±12 semitone scale.
+  await page.selectOption('[data-mod-source="2"]', 'lfo');
+  await page.selectOption('[data-mod-target="2"]', 'tune');
+  await page.selectOption('[data-mod-rate="2"]', 'fast');
+  await page.locator('[data-mod-depth="2"]').evaluate((el) => { el.value = '-100'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('[data-mod-toggle="2"]');
+  await expect.poll(() => page.evaluate(() => state.modSlots[2])).toMatchObject({ on: true, source: 'lfo', target: 'tune', depth: -100, rate: 'fast' });
+  await expect(page.locator('[data-mod-depth-val="2"]')).toHaveText('-100%');
+  const tuneSamples = await page.evaluate(async () => {
+    const vals = [];
+    for (let i = 0; i < 8; i++) { vals.push(audio.mod.tune); await new Promise(r => setTimeout(r, 180)); }
+    return vals;
+  });
+  expect(Math.max(...tuneSamples.map(Math.abs))).toBeGreaterThan(0.3);
+  expect(Math.max(...tuneSamples)).toBeLessThanOrEqual(12.001);
+  expect(Math.min(...tuneSamples)).toBeGreaterThanOrEqual(-12.001);
+
+  // Persist across reload; modulation resumes with ENGAGE; disabling all slots stops & clears.
+  await page.waitForTimeout(450);
+  await page.reload();
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  expect(await page.evaluate(() => state.modSlots.slice(0, 3).map(s => [s.on, s.source, s.target, s.depth, s.rate]))).toEqual([
+    [true, 'perlin', 'temperature', 25, 'med'],
+    [true, 'lfo', 'resonance', 80, 'fast'],
+    [true, 'lfo', 'tune', -100, 'fast'],
+  ]);
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => ({ playing: state.isPlaying, timer: !!driftTimer })), { timeout: 10000 }).toEqual({ playing: true, timer: true });
+  await expect.poll(() => page.evaluate(() => Math.abs(audio.mod.temperature) + Math.abs(audio.mod.resonance) + Math.abs(audio.mod.tune)), { timeout: 3000 }).toBeGreaterThan(0.001);
+
+  await page.click('#info-btn');
+  await page.click('#tab-mod');
+  await expect(page.locator('[data-mod-target="1"]')).toHaveValue('resonance');
+  await expect(page.locator('[data-mod-depth="2"]')).toHaveValue('-100');
+  await page.click('[data-mod-toggle="0"]');
+  await page.click('[data-mod-toggle="1"]');
+  await page.click('[data-mod-toggle="2"]');
+  await expect.poll(() => page.evaluate(() => ({ timer: !!driftTimer, t: audio.mod.temperature, r: audio.mod.resonance, u: audio.mod.tune }))).toEqual({ timer: false, t: 0, r: 0, u: 0 });
+});
+
 test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
   await enterApp(page);
   const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];

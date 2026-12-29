@@ -1227,6 +1227,30 @@
         .tuning-tune-row .tune-btn { width: 34px; height: 34px; }
         .tuning-tune-hint { font-size: 10px; line-height: 1.6; color: var(--text-faint); flex: 1; min-width: 160px; }
 
+        /* ---- Modulation tab ---- */
+        .mod-slots { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+        .mod-slot { padding: 14px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--card-bg); transition: border-color 0.2s, background 0.2s; }
+        .mod-slot.is-on { border-color: color-mix(in srgb, var(--cyan) 38%, var(--hairline)); }
+        .mod-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .mod-slot-name { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-faint); }
+        .mod-slot.is-on .mod-slot-name { color: var(--cyan); }
+        .mod-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text-dim); font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+        .mod-toggle::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
+        .mod-toggle[aria-checked="true"] { color: var(--cyan); border-color: rgba(0,217,255,0.45); background: rgba(0,217,255,0.08); }
+        .mod-toggle[aria-checked="true"]::before { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.6); }
+        .mod-toggle:focus-visible, .mod-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .mod-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        @media (max-width: 480px) { .mod-fields { grid-template-columns: 1fr; } }
+        .mod-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .mod-field label { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
+        .mod-field-depth { grid-column: 1 / -1; }
+        .mod-field-depth label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .mod-depth-val { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; color: var(--text-dim); }
+        .mod-select { width: 100%; height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; cursor: pointer; outline: none; }
+        .mod-select:hover { border-color: var(--ctl-border-hover); background: var(--ctl-bg-hover); }
+        .mod-slot.is-off .mod-select, .mod-slot.is-off .mod-field-depth { opacity: 0.65; }
+        .mod-field-depth input[type="range"] { width: 100%; }
+
         /* ---- Toast ---- */
         .toast {
             position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
@@ -1410,11 +1434,13 @@
                 <button class="sheet-tab" role="tab" data-tab="export" id="tab-export" aria-selected="false" aria-controls="pane-export" tabindex="-1">Export</button>
                 <button class="sheet-tab" role="tab" data-tab="ddsp" id="tab-ddsp" aria-selected="false" aria-controls="pane-ddsp" tabindex="-1">DDSP</button>
                 <button class="sheet-tab" role="tab" data-tab="tuning" id="tab-tuning" aria-selected="false" aria-controls="pane-tuning" tabindex="-1">Tuning</button>
+                <button class="sheet-tab" role="tab" data-tab="mod" id="tab-mod" aria-selected="false" aria-controls="pane-mod" tabindex="-1" title="Modulation matrix">Mod</button>
             </div>
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
                     <p class="sheet-p">Welcome to the APTFS Universe. This engine uses real-time math to generate audio and visuals. It's basically a synthesizer for the laws of physics.</p>
                     <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session, Random, or one of the five Improvisation creative-flow modes (Listen, Pulse, Weave, Drift, Surge) — and the engine tunes the formula, mode and macros for you. Changing formulas crossfades the sound and visuals smoothly.</p>
+                    <p class="sheet-p"><strong>Mod</strong> routes Perlin, LFO, Chaos and Random Walk modulators to any macro with bipolar depth — up to four slots, layered over the active mode.</p>
                     <p class="sheet-p"><a href="why.html" style="color:var(--cyan); text-decoration:underline; text-underline-offset:3px;">Why ECHO? Read the field guide →</a></p>
                     <div class="sheet-bloc">
                         <div>
@@ -1548,6 +1574,11 @@
                         <span class="tuning-tune-hint">Shifts everything in semitones without changing the harmonic base.</span>
                     </div>
                     <p class="ddsp-note">The same harmonic base lives in the Tune cluster in the header (desktop) or Studio dock (mobile). Every formula scales by base ÷ 432, and the status pill reads e.g. “528HZ ALIGNED”. Your setting is saved with presets and shared links.</p>
+                </div>
+                <div class="sheet-pane" id="pane-mod" data-pane="mod" role="tabpanel" aria-labelledby="tab-mod" hidden>
+                    <p class="sheet-p">Route continuous modulators to any macro. Each of the four slots picks a <strong>source</strong>, a <strong>target</strong>, a <strong>rate</strong> and a bipolar <strong>depth</strong> — positive depth pushes the target up from your setting, negative pulls it down. The Perlin Drift layer in the mode picker stays independent.</p>
+                    <div class="mod-slots" id="mod-slots"></div>
+                    <p class="ddsp-note">Sources: Perlin Drift (smooth noise), LFO Sine, Chaos Lorenz and Random Walk. Targets: Thermal, Polarity, Resonance, Density and Tune (100% depth = ±12 semitones; macros use ±0.5 range at 100%). Modulations layer on top of your macros in real time and are saved with presets and shared links.</p>
                 </div>
             </div>
         </div>
@@ -1850,6 +1881,46 @@
             ]}
         };
 
+        const MOD_SOURCES = {
+            perlin: { label: 'Perlin Drift' },
+            lfo: { label: 'LFO Sine' },
+            chaos: { label: 'Chaos Lorenz' },
+            walk: { label: 'Random Walk' }
+        };
+        const MOD_TARGETS = {
+            temperature: { label: 'Thermal', scale: 0.5 },
+            polarity: { label: 'Polarity', scale: 0.5 },
+            resonance: { label: 'Resonance', scale: 0.5 },
+            density: { label: 'Density', scale: 0.5 },
+            tune: { label: 'Tune (st)', scale: 12 }
+        };
+        const MOD_RATES = {
+            slow: { label: 'Slow', mult: 0.45 },
+            med: { label: 'Medium', mult: 1 },
+            fast: { label: 'Fast', mult: 2.2 }
+        };
+        function defaultModSlots() {
+            return [
+                { on: false, source: 'perlin', target: 'temperature', depth: 25, rate: 'med' },
+                { on: false, source: 'lfo', target: 'polarity', depth: 30, rate: 'slow' },
+                { on: false, source: 'chaos', target: 'tune', depth: 20, rate: 'med' },
+                { on: false, source: 'walk', target: 'resonance', depth: 30, rate: 'fast' }
+            ];
+        }
+        function sanitizeModSlots(raw) {
+            return defaultModSlots().map((def, i) => {
+                const s = raw && raw[i] && typeof raw[i] === 'object' ? raw[i] : {};
+                const depthNum = Number(s.depth);
+                return {
+                    on: !!s.on,
+                    source: MOD_SOURCES[s.source] ? s.source : def.source,
+                    target: MOD_TARGETS[s.target] ? s.target : def.target,
+                    depth: Number.isFinite(depthNum) ? Math.max(-100, Math.min(100, Math.round(depthNum))) : def.depth,
+                    rate: MOD_RATES[s.rate] ? s.rate : def.rate
+                };
+            });
+        }
+
         const state = {
             active: null,
             isPlaying: false,
@@ -1864,6 +1935,7 @@
             baseFreq: 432,
             genMode: 'eno',
             drift: false,
+            modSlots: defaultModSlots(),
             fftData: new Uint8Array(256),
             duration: 180,
             isCF: false
@@ -1881,6 +1953,7 @@
                 activeId: state.active ? state.active.id : null,
                 genMode: state.genMode,
                 drift: !!state.drift,
+                modSlots: state.modSlots.map(s => ({ on: !!s.on, source: s.source, target: s.target, depth: s.depth, rate: s.rate })),
                 tuning: state.tuning,
                 baseFreq: state.baseFreq,
                 volume: state.volume,
@@ -1935,7 +2008,7 @@
                 this.cells = [0, 0, 0, 1, 0, 0, 0, 0];
                 this.cur = 'A';
                 this.init = false;
-                this.mod = { temperature: 0, polarity: 0, density: 0, tune: 0 };
+                this.mod = { temperature: 0, polarity: 0, density: 0, tune: 0, resonance: 0 };
                 this.turing = { reg: 0 };
                 this.markov = { degree: 0 };
             }
@@ -2481,7 +2554,7 @@
                 const effDens = effectiveValue('density');
                 const effTune = effectiveValue('tune');
                 if (this.filter) {
-                    this.filter.Q.setTargetAtTime(state.resonance * 20, this.ctx.currentTime, 0.1);
+                    this.filter.Q.setTargetAtTime(effectiveValue('resonance') * 20, this.ctx.currentTime, 0.1);
                 }
 
                 ['A', 'B'].forEach(key => {
@@ -3453,6 +3526,127 @@
             syncTuneOffsetUi();
         })();
 
+        /* ---- Modulation matrix UI (Mod tab) ---- */
+        function buildModSlotsUi() {
+            const wrap = document.getElementById('mod-slots');
+            if (!wrap || wrap.childElementCount) return;
+            const sources = Object.entries(MOD_SOURCES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+            const targets = Object.entries(MOD_TARGETS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+            const rates = Object.entries(MOD_RATES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+            wrap.innerHTML = [0, 1, 2, 3].map(i => `<section class="mod-slot is-off" data-mod-slot="${i}" aria-label="Modulation slot ${i + 1}">
+                <div class="mod-slot-head">
+                    <span class="mod-slot-name">Slot 0${i + 1}</span>
+                    <button class="mod-toggle" type="button" role="switch" aria-checked="false" data-mod-toggle="${i}" aria-label="Enable modulation slot ${i + 1}">Off</button>
+                </div>
+                <div class="mod-fields">
+                    <div class="mod-field">
+                        <label for="mod-source-${i}">Source</label>
+                        <select id="mod-source-${i}" class="mod-select" data-mod-source="${i}">${sources}</select>
+                    </div>
+                    <div class="mod-field">
+                        <label for="mod-target-${i}">Target</label>
+                        <select id="mod-target-${i}" class="mod-select" data-mod-target="${i}">${targets}</select>
+                    </div>
+                    <div class="mod-field">
+                        <label for="mod-rate-${i}">Rate</label>
+                        <select id="mod-rate-${i}" class="mod-select" data-mod-rate="${i}">${rates}</select>
+                    </div>
+                    <div class="mod-field mod-field-depth">
+                        <label for="mod-depth-${i}"><span>Depth</span><span class="mod-depth-val" id="mod-depth-val-${i}" data-mod-depth-val="${i}">+25%</span></label>
+                        <input type="range" id="mod-depth-${i}" data-mod-depth="${i}" min="-100" max="100" step="5" value="25" style="color: var(--cyan); --fill: 62.5%;" aria-label="Slot ${i + 1} bipolar depth">
+                    </div>
+                </div>
+            </section>`).join('');
+            wrap.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-mod-toggle]');
+                if (!btn) return;
+                const i = Number(btn.dataset.modToggle);
+                if (!state.modSlots[i]) return;
+                state.modSlots[i].on = !state.modSlots[i].on;
+                commitModChange(i);
+            });
+            wrap.addEventListener('change', (e) => {
+                const el = e.target;
+                const idxAttr = el.dataset.modSource !== undefined ? el.dataset.modSource
+                    : (el.dataset.modTarget !== undefined ? el.dataset.modTarget
+                    : (el.dataset.modRate !== undefined ? el.dataset.modRate : null));
+                if (idxAttr === null) return;
+                const i = Number(idxAttr);
+                if (!state.modSlots[i]) return;
+                if (el.dataset.modSource !== undefined) state.modSlots[i].source = MOD_SOURCES[el.value] ? el.value : 'perlin';
+                else if (el.dataset.modTarget !== undefined) state.modSlots[i].target = MOD_TARGETS[el.value] ? el.value : 'temperature';
+                else if (el.dataset.modRate !== undefined) state.modSlots[i].rate = MOD_RATES[el.value] ? el.value : 'med';
+                commitModChange(i);
+            });
+            wrap.addEventListener('input', (e) => {
+                const el = e.target;
+                if (el.dataset.modDepth === undefined) return;
+                const i = Number(el.dataset.modDepth);
+                if (!state.modSlots[i]) return;
+                state.modSlots[i].depth = Math.max(-100, Math.min(100, Math.round(Number(el.value) || 0)));
+                updateModDepthUi(i);
+                saveState();
+                applyModLive();
+            });
+        }
+
+        function updateModDepthUi(i) {
+            const slot = state.modSlots[i];
+            if (!slot) return;
+            const slider = document.querySelector(`[data-mod-depth="${i}"]`);
+            const val = document.querySelector(`[data-mod-depth-val="${i}"]`);
+            if (slider) {
+                slider.value = String(slot.depth);
+                slider.style.setProperty('--fill', (((slot.depth + 100) / 200) * 100) + '%');
+            }
+            if (val) val.textContent = (slot.depth > 0 ? '+' : '') + slot.depth + '%';
+        }
+
+        function syncModSlotsUi() {
+            if (!Array.isArray(state.modSlots)) state.modSlots = defaultModSlots();
+            state.modSlots.forEach((slot, i) => {
+                const card = document.querySelector(`[data-mod-slot="${i}"]`);
+                if (card) card.classList.toggle('is-on', !!slot.on);
+                if (card) card.classList.toggle('is-off', !slot.on);
+                const toggle = document.querySelector(`[data-mod-toggle="${i}"]`);
+                if (toggle) {
+                    toggle.setAttribute('aria-checked', String(!!slot.on));
+                    toggle.textContent = slot.on ? 'On' : 'Off';
+                }
+                const src = document.querySelector(`[data-mod-source="${i}"]`);
+                if (src) src.value = slot.source;
+                const tgt = document.querySelector(`[data-mod-target="${i}"]`);
+                if (tgt) tgt.value = slot.target;
+                const rate = document.querySelector(`[data-mod-rate="${i}"]`);
+                if (rate) rate.value = slot.rate;
+                updateModDepthUi(i);
+            });
+        }
+
+        function renderModSlots() {
+            buildModSlotsUi();
+            syncModSlotsUi();
+        }
+
+        function applyModLive() {
+            if (state.isPlaying && audio && audio.init && (state.drift || hasActiveModSlots())) {
+                driftStep();
+                audio.sync();
+            }
+        }
+
+        function commitModChange(i) {
+            saveState();
+            resetModRuntimeForSlot(i);
+            syncModSlotsUi();
+            syncDriftLayer();
+            applyModLive();
+        }
+
+        (function wireMod() {
+            renderModSlots();
+        })();
+
         /* ---- Responsive relocation: tune lives in the island on md+, in the studio dock below ---- */
         (function relocateTune() {
             const mq = window.matchMedia('(min-width: 768px)');
@@ -3542,6 +3736,25 @@
 
         /* ---- Perlin Drift modulation layer ---- */
         let driftTimer = null;
+        let modLastT = 0;
+        const modRuntime = [];
+        function resetModRuntime() {
+            for (let i = 0; i < 4; i++) {
+                modRuntime[i] = {
+                    chaos: { x: 0.1 + i * 0.6, y: 0.2 + i * 0.1, z: 0.3 + i * 0.2 },
+                    walkVal: 0, walkTarget: 0, walkNext: 0
+                };
+            }
+            modLastT = 0;
+        }
+        resetModRuntime();
+        function resetModRuntimeForSlot(i) {
+            if (!modRuntime[i]) resetModRuntime();
+            const rt = modRuntime[i];
+            if (!rt) return;
+            rt.chaos = { x: 0.1 + i * 0.6, y: 0.2 + i * 0.1, z: 0.3 + i * 0.2 };
+            rt.walkVal = 0; rt.walkTarget = 0; rt.walkNext = 0;
+        }
         function perlin1D(x, seed) {
             const xi = Math.floor(x);
             const xf = x - xi;
@@ -3554,33 +3767,89 @@
             const b = hash(xi + 1);
             return a + (b - a) * u;
         }
+        function evalModSource(slot, i, tSec, dtSec) {
+            const mult = (MOD_RATES[slot.rate] || MOD_RATES.med).mult;
+            if (!modRuntime[i]) resetModRuntime();
+            const rt = modRuntime[i];
+            if (!rt) return 0;
+            switch (slot.source) {
+                case 'perlin':
+                    return perlin1D(tSec * 0.06 * mult + i * 17.3, 1.7 + i * 4.3);
+                case 'lfo':
+                    return Math.sin(2 * Math.PI * 0.08 * mult * tSec + i * 1.7);
+                case 'chaos': {
+                    const c = rt.chaos;
+                    const step = Math.max(0.004, Math.min(0.07, dtSec)) * mult * 0.6;
+                    const dx = 10 * (c.y - c.x) * step;
+                    const dy = (c.x * (28 - c.z) - c.y) * step;
+                    const dz = (c.x * c.y - (8 / 3) * c.z) * step;
+                    c.x += dx; c.y += dy; c.z += dz;
+                    if (!Number.isFinite(c.x) || Math.abs(c.x) > 100) { c.x = 0.1 + i * 0.6; c.y = 0.2; c.z = 0.3; }
+                    return Math.max(-1, Math.min(1, c.x / 16));
+                }
+                case 'walk': {
+                    if (tSec >= rt.walkNext) {
+                        rt.walkTarget = Math.random() * 2 - 1;
+                        rt.walkNext = tSec + (2.4 / mult) * (0.65 + Math.random() * 0.7);
+                    }
+                    const tau = 0.5 / mult;
+                    const k = dtSec > 0 ? 1 - Math.exp(-dtSec / tau) : 1;
+                    rt.walkVal += (rt.walkTarget - rt.walkVal) * k;
+                    return Math.max(-1, Math.min(1, rt.walkVal));
+                }
+                default:
+                    return 0;
+            }
+        }
         function driftStep() {
             if (!audio || !audio.mod) return;
-            if (!state.drift) {
-                audio.mod.temperature = 0; audio.mod.polarity = 0; audio.mod.density = 0; audio.mod.tune = 0;
-                return;
+            const now = performance.now();
+            const dtSec = modLastT ? Math.max(0.001, Math.min(0.25, (now - modLastT) / 1000)) : 0.05;
+            modLastT = now;
+            const tSec = now / 1000;
+            const mods = { temperature: 0, polarity: 0, density: 0, tune: 0, resonance: 0 };
+            if (state.drift) {
+                const t = tSec * 0.045;
+                mods.temperature += perlin1D(t, 1.7) * 0.14;
+                mods.polarity += perlin1D(t + 31, 4.2) * 0.16;
+                mods.density += perlin1D(t + 67, 8.9) * 0.12;
+                mods.tune += perlin1D(t + 103, 12.3) * 0.18;
             }
-            const t = (performance.now() / 1000) * 0.045;
-            audio.mod.temperature = perlin1D(t, 1.7) * 0.14;
-            audio.mod.polarity = perlin1D(t + 31, 4.2) * 0.16;
-            audio.mod.density = perlin1D(t + 67, 8.9) * 0.12;
-            audio.mod.tune = perlin1D(t + 103, 12.3) * 0.18;
+            const slots = Array.isArray(state.modSlots) ? state.modSlots : [];
+            for (let i = 0; i < 4; i++) {
+                const slot = slots[i];
+                if (!slot || !slot.on) continue;
+                const target = MOD_TARGETS[slot.target] ? slot.target : null;
+                if (!target) continue;
+                const value = evalModSource(slot, i, tSec, dtSec);
+                const depth = Math.max(-100, Math.min(100, Number(slot.depth) || 0)) / 100;
+                mods[target] += value * depth * MOD_TARGETS[target].scale;
+            }
+            audio.mod.temperature = mods.temperature;
+            audio.mod.polarity = mods.polarity;
+            audio.mod.density = mods.density;
+            audio.mod.tune = mods.tune;
+            audio.mod.resonance = mods.resonance;
+        }
+        function hasActiveModSlots() {
+            return Array.isArray(state.modSlots) && state.modSlots.some(s => s && s.on);
         }
         function syncDriftLayer() {
-            const wanted = state.drift && state.isPlaying && audio.init;
+            const wanted = (state.drift || hasActiveModSlots()) && state.isPlaying && audio.init;
             if (wanted) {
                 if (!driftTimer) {
                     driftTimer = setInterval(() => {
                         driftStep();
                         if (audio.init) audio.sync();
-                    }, 250);
+                    }, 50);
                     driftStep();
                     if (audio.init) audio.sync();
                 }
             } else {
                 if (driftTimer) { clearInterval(driftTimer); driftTimer = null; }
-                if (audio.mod && (audio.mod.temperature || audio.mod.polarity || audio.mod.density || audio.mod.tune)) {
-                    audio.mod.temperature = 0; audio.mod.polarity = 0; audio.mod.density = 0; audio.mod.tune = 0;
+                const keys = ['temperature', 'polarity', 'density', 'tune', 'resonance'];
+                if (audio.mod && keys.some(k => audio.mod[k])) {
+                    keys.forEach(k => { audio.mod[k] = 0; });
                     if (audio.init) audio.sync();
                 }
             }
@@ -3966,6 +4235,7 @@
                 if (name === 'ddsp') refreshDdspHealth();
                 else stopDdspPolling();
                 if (name === 'tuning') { syncBaseFreqUi(); syncTuneOffsetUi(); }
+                if (name === 'mod') renderModSlots();
             }
             window.activateSheetTab = activateTab;
             // Reset to About when the info button opens the sheet
@@ -5823,6 +6093,7 @@
             state.currentSec  = typeof blob.currentSec === 'string' && SECTIONS[blob.currentSec] ? blob.currentSec : 'spacetime';
             state.genMode     = typeof blob.genMode === 'string' && GEN_MODES.includes(blob.genMode) ? blob.genMode : 'eno';
             state.drift       = !!blob.drift;
+            state.modSlots    = sanitizeModSlots(blob.modSlots);
             state.tuning      = Number.isFinite(blob.tuning) ? Math.round(blob.tuning) : 0;
             state.baseFreq    = Number.isFinite(blob.baseFreq) ? Math.min(999, Math.max(100, Math.round(blob.baseFreq))) : 432;
             state.volume      = Number.isFinite(blob.volume) ? clamp01(blob.volume) : 0.7;
@@ -5849,6 +6120,8 @@
             syncTuneOffsetUi();
             syncBaseFreqUi();
 
+            resetModRuntime();
+            if (typeof renderModSlots === 'function') renderModSlots();
             if (typeof updateGenBtnUI === 'function') updateGenBtnUI();
             if (typeof syncDriftLayer === 'function') syncDriftLayer();
 

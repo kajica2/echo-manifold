@@ -23,6 +23,13 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   - **⇄ Markov Chain** — weighted scale transitions; Thermal sets gravity / leap
 - **Perlin Drift modulation layer** — smooth 1-D noise that slowly moves
   Thermal, Polarity, Density and Tune over any mode; toggle it in the picker
+- **Modulation matrix (`?` → Mod)** — up to 4 continuous modulation slots:
+  Source (Perlin Drift, LFO Sine, Chaos Lorenz, Random Walk) → Target
+  (Thermal, Polarity, Resonance, Density, Tune) with bipolar Depth (±100%)
+  and Rate (Slow / Medium / Fast). Sources layer on top of macro settings in
+  real time (100% depth = ±12 st on Tune, ±0.5 on macros), run alongside the
+  independent Perlin Drift layer, and persist in saved state, presets and
+  shared URLs.
 - **Intent sessions** — one-tap presets that pick formula, mode and macros for
   you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
   fading) and Random. A second group — **Improvisation · Five Modes of
@@ -129,7 +136,8 @@ Playwright covers boot/crossfade/stop, mode picker + Turing/Markov/Perlin Drift
 persistence, restored-formula resume + `?intent=` deep links, worker MP3
 recording + fallback, DDSP bridge health/model persistence/capture + download
 and offline state, auto-detected instrument engines + user models + instrument
-rendering without capture, offline auto-recheck/heartbeat (with a mocked local bridge), creative-flow session
+rendering without capture, offline auto-recheck/heartbeat, modulation matrix
+(Perlin/LFO to targets, bipolar depth, persistence and reset) (with a mocked local bridge), creative-flow session
 modes, theme sync between app and
 `why.html`, keyboard shortcuts, responsive overflow at 320–1440 px and PWA
 precache contents. CI runs the suite before the Pages deploy.
