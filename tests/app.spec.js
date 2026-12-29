@@ -685,6 +685,38 @@ test('session MP3: armed complete-session recording auto-starts, auto-stops and 
   await expect.poll(() => page.locator('#rec-btn').isDisabled(), { timeout: 10000 }).toBe(false);
 });
 
+test('export tab: complete session MP3 quick-start composes length + form and records automatically', async ({ page }, testInfo) => {
+  await enterApp(page);
+  await page.click('#info-btn');
+  await page.click('#tab-export');
+  await expect(page.locator('#export-session-form-pills .export-session-form')).toHaveCount(5);
+  await expect(page.locator('#export-session-length-pills .export-session-length')).toHaveCount(8);
+  await expect(page.locator('#export-session-intent option')).toHaveCount(10);
+
+  await page.click('[data-export-form="arc"]');
+  await page.click('[data-export-minutes="5"]');
+  await page.selectOption('#export-session-intent', 'flow-listen');
+  await page.click('#export-session-btn');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    label: activeSession.label, form: activeSession.formId, minutes: activeSession.minutes, armed: getSessionMp3Armed(),
+  }))).toEqual({ label: 'Listen', form: 'arc', minutes: 5, armed: true });
+  await expect(page.locator('#rec-btn')).toHaveClass(/recording/);
+  await expect.poll(() => page.evaluate(() => recAutoSession)).toBe(true);
+  expect(await page.evaluate(() => recFileLabel)).toBe('dm-arc-5m');
+
+  await page.waitForTimeout(1200);
+  const dlPromise = page.waitForEvent('download', { timeout: 20000 });
+  await page.click('#stop-btn');
+  const dl = await dlPromise;
+  const file = testInfo.outputPath('export-session.mp3');
+  await dl.saveAs(file);
+  const buf = fs.readFileSync(file);
+  expect(buf.length).toBeGreaterThan(5000);
+  expect(findMp3Frame(buf)).toBeGreaterThanOrEqual(0);
+  expect(dl.suggestedFilename()).toMatch(/^echo-dm-arc-5m-.*\.mp3$/);
+  await expect.poll(() => page.evaluate(() => ({ playing: state.isPlaying, rec: recRecorder, auto: recAutoSession }))).toEqual({ playing: false, rec: null, auto: false });
+});
+
 test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
   await enterApp(page);
   const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];

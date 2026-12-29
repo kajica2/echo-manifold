@@ -1553,6 +1553,15 @@
                         <button id="export-btn" class="ibtn-mini accent" type="button">Record &amp; Download</button>
                         <button id="ddsp-open-link" class="ibtn-mini" type="button">DDSP VST render →</button>
                     </div>
+                    <div class="preset-section-head" style="margin-top: 18px;">Complete session MP3</div>
+                    <p class="sheet-p" style="margin-bottom:10px;">Compose a timed session with a form. ECHO starts it, records the full arrangement — form changes and fade-out — and auto-downloads the finished MP3 when the session ends.</p>
+                    <div class="session-pills" id="export-session-form-pills" role="group" aria-label="Session MP3 composition form"></div>
+                    <div class="session-pills" id="export-session-length-pills" role="group" aria-label="Session MP3 length in minutes" style="margin-top:8px;"></div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;">
+                        <select id="export-session-intent" class="mod-select" style="max-width:190px;" aria-label="Session MP3 intent"></select>
+                        <button id="export-session-btn" class="ibtn-mini accent" type="button">Start &amp; record session MP3</button>
+                    </div>
+                    <div class="export-status" id="export-session-status"></div>
                 </div>
                 <div class="sheet-pane" id="pane-ddsp" data-pane="ddsp" role="tabpanel" aria-labelledby="tab-ddsp" hidden>
                     <p class="sheet-p">Neural timbre transfer and instrument playback through Magenta's <strong>DDSP-VST</strong> and other Audio Units auto-detected on this Mac. DDSP Effect captures a short slice of the live engine and transforms its timbre; DDSP Synth and other detected instruments play an auto-generated phrase. The processed 44.1 kHz 16-bit stereo WAV downloads automatically. Rendering runs in real time.</p>
@@ -4294,6 +4303,7 @@
                 panes.forEach(p => p.toggleAttribute('hidden', p.dataset.pane !== name));
                 if (name === 'presets') renderPresetPane();
                 if (name === 'sessions') renderSessionPane();
+                if (name === 'export') renderExportSessionControls();
                 if (name === 'ddsp') refreshDdspHealth();
                 else stopDdspPolling();
                 if (name === 'tuning') { syncBaseFreqUi(); syncTuneOffsetUi(); }
@@ -5902,6 +5912,49 @@
                 renderSessionSettings();
                 showToast(next ? 'Complete session → MP3 armed' : 'Session MP3 recording off');
             });
+        }
+
+        function renderExportSessionControls() {
+            const formWrap = document.getElementById('export-session-form-pills');
+            const lengthWrap = document.getElementById('export-session-length-pills');
+            const select = document.getElementById('export-session-intent');
+            if (!formWrap || !lengthWrap || !select) return;
+            const formId = getSessionForm();
+            let minutes = getSessionMinutes();
+            if (minutes === 0) minutes = SESSION_DEFAULT_MINUTES;
+            const prev = select.value;
+            const ids = INTENT_ORDER.concat(FLOW_INTENT_ORDER);
+            select.innerHTML = ids.map(id => `<option value="${id}">${INTENTS[id].glyph} ${INTENTS[id].label}</option>`).join('');
+            const last = getLastIntent();
+            select.value = (prev && INTENTS[prev]) ? prev : ((last && INTENTS[last.id]) ? last.id : 'timed');
+            formWrap.innerHTML = SESSION_FORM_ORDER.map(id => `<button class="session-pill export-session-form" type="button" data-export-form="${id}" aria-pressed="${id === formId}">${SESSION_FORMS[id].glyph} ${SESSION_FORMS[id].label}</button>`).join('');
+            lengthWrap.innerHTML = SESSION_DURATIONS.map(m => `<button class="session-pill export-session-length" type="button" data-export-minutes="${m}" aria-pressed="${m === minutes}">${m}m</button>`).join('');
+            formWrap.querySelectorAll('[data-export-form]').forEach(btn => btn.addEventListener('click', () => {
+                const id = btn.dataset.exportForm;
+                if (!SESSION_FORMS[id]) return;
+                setSessionForm(id);
+                if (getSessionMinutes() === 0) setSessionMinutes(SESSION_DEFAULT_MINUTES);
+                renderExportSessionControls();
+            }));
+            lengthWrap.querySelectorAll('[data-export-minutes]').forEach(btn => btn.addEventListener('click', () => {
+                setSessionMinutes(Number(btn.dataset.exportMinutes));
+                renderExportSessionControls();
+            }));
+            const startBtn = document.getElementById('export-session-btn');
+            if (startBtn) startBtn.onclick = async () => {
+                const intentId = (select.value && INTENTS[select.value]) ? select.value : 'timed';
+                const m = getSessionMinutes() > 0 ? getSessionMinutes() : SESSION_DEFAULT_MINUTES;
+                const f = getSessionForm();
+                setSessionMinutes(m);
+                setSessionMp3Armed(true);
+                const status = document.getElementById('export-session-status');
+                if (status) {
+                    status.className = 'export-status rec';
+                    status.textContent = `Starting ${INTENTS[intentId].label} · ${SESSION_FORMS[f].label} · ${m} min → MP3…`;
+                }
+                closeModal();
+                await startSession(intentId, { minutes: m, form: f });
+            };
         }
 
         /* Screen Wake Lock — keep the display on while a session is running. */

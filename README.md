@@ -63,9 +63,11 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   every intent. Creative-flow modes deep-link with
   `?intent=flow-listen|flow-pulse|flow-weave|flow-drift|flow-surge`.
 - **Complete-session MP3** — arm **Record complete session → MP3** in the
-  Sessions tab before starting a timed session. ECHO records the full
-  arrangement from the master bus — length, composition changes and the final
-  fade — then auto-encodes and downloads an MP3 named
+  Sessions tab before starting a timed session, or use the **Complete session
+  MP3** panel in the Export tab to pick an intent, composition form and length
+  and press **Start & record session MP3**. ECHO records the full arrangement
+  from the master bus — length, composition changes and the final fade — then
+  auto-encodes and downloads an MP3 named
   `echo-<formula>-<form>-<minutes>m-<timestamp>.mp3`, ready to use as the
   foundation for a complete song.
 - **Capture & share** — record live output to MP3 (128–320 kbps, 192 default;
