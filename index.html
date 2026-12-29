@@ -498,9 +498,10 @@
         }
         .session-group-sub { font-size: 11px; line-height: 1.65; color: var(--text-faint); max-width: 62ch; }
         .intent-durations {
-            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding-top: 12px;
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; padding-top: 12px;
             border-top: 1px solid var(--hairline-soft); position: relative; z-index: 1;
         }
+        @media (min-width: 420px) { .intent-durations { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
         .intent-durations::before {
             content: "Length"; grid-column: 1 / -1;
             font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.2em;
@@ -520,6 +521,52 @@
             background: color-mix(in srgb, var(--i-color, var(--cyan)) 12%, transparent);
         }
         .intent-dur:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+        /* ---- Session settings: length, composition form, complete-session MP3 ---- */
+        .session-settings {
+            display: flex; flex-direction: column; gap: 12px;
+            margin: 4px 0 16px; padding: 14px;
+            border: 1px solid var(--hairline); border-radius: 16px; background: var(--card-bg);
+        }
+        .session-setting-row { display: flex; flex-direction: column; gap: 7px; }
+        .session-setting-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+        .session-setting-label {
+            font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.22em;
+            text-transform: uppercase; color: var(--text-faint);
+        }
+        .session-setting-value { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--text-dim); }
+        .session-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .session-pill {
+            font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.05em; text-align: center;
+            padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+            border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text-dim);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.3s var(--ease-spring);
+        }
+        .session-pill:hover { color: var(--text); border-color: var(--ctl-border-hover); transform: translateY(-1px); }
+        .session-pill:active { transform: scale(0.95); }
+        .session-pill[aria-pressed="true"] {
+            color: var(--cyan); border-color: rgba(0,217,255,0.5); background: rgba(0,217,255,0.09);
+        }
+        .session-pill:focus-visible, .session-custom-input:focus-visible, .session-mp3-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .session-custom-wrap { display: inline-flex; align-items: center; gap: 4px; }
+        .session-custom-input {
+            width: 54px; height: 26px; padding: 0 4px; text-align: center;
+            border-radius: 999px; border: 1px solid var(--ctl-border); background: var(--ctl-bg);
+            color: var(--text); font-family: var(--font-mono); font-size: 9px; outline: none;
+        }
+        .session-custom-unit { font-family: var(--font-mono); font-size: 8px; color: var(--text-faint); }
+        .session-form-desc { margin: 0; font-size: 11px; line-height: 1.55; color: var(--text-faint); }
+        .session-mp3-toggle {
+            align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+            padding: 7px 12px; border-radius: 999px; cursor: pointer;
+            border: 1px solid var(--ctl-border); background: var(--ctl-bg); color: var(--text-dim);
+            font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .session-mp3-toggle:hover { color: var(--text); border-color: var(--ctl-border-hover); }
+        .session-mp3-toggle[aria-checked="true"] {
+            color: var(--cyan); border-color: rgba(0,217,255,0.45); background: rgba(0,217,255,0.08);
+        }
 
         .gen-pill {
             position: relative;
@@ -1439,7 +1486,7 @@
             <div class="sheet-body">
                 <div class="sheet-pane" id="pane-about" data-pane="about" role="tabpanel" aria-labelledby="tab-about">
                     <p class="sheet-p">Welcome to the APTFS Universe. This engine uses real-time math to generate audio and visuals. It's basically a synthesizer for the laws of physics.</p>
-                    <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session, Random, or one of the five Improvisation creative-flow modes (Listen, Pulse, Weave, Drift, Surge) — and the engine tunes the formula, mode and macros for you. Changing formulas crossfades the sound and visuals smoothly.</p>
+                    <p class="sheet-p">Tap the sparkle button in the header to pick an intent — Meditation, Awareness, Calm Abiding, Timed Session, Random, or one of the five Improvisation creative-flow modes (Listen, Pulse, Weave, Drift, Surge) — and the engine tunes the formula, mode and macros for you. Every session can be given a preset or custom length (or left open-ended), shaped by a Composition form (Steady, Arc, Wave, A/B, Odyssey), and recorded as a complete-session MP3. Changing formulas crossfades the sound and visuals smoothly.</p>
                     <p class="sheet-p"><strong>Mod</strong> routes Perlin, LFO, Chaos and Random Walk modulators to any macro with bipolar depth — up to four slots, layered over the active mode.</p>
                     <p class="sheet-p"><a href="why.html" style="color:var(--cyan); text-decoration:underline; text-underline-offset:3px;">Why ECHO? Read the field guide →</a></p>
                     <div class="sheet-bloc">
@@ -1466,7 +1513,7 @@
                     </div>
                 </div>
                 <div class="sheet-pane" id="pane-sessions" data-pane="sessions" role="tabpanel" aria-labelledby="tab-sessions">
-                    <p class="sheet-p">Choose an intent. ECHO tunes the formula, generative mode and macros for you — you can keep adjusting anything afterwards. Sessions pin the formula in place until you end them.</p>
+                    <p class="sheet-p">Choose an intent. ECHO tunes the formula, generative mode and macros for you — you can keep adjusting anything afterwards. Set how long you want to stay, pick a composition form to shape the arc, and optionally arm a complete-session MP3. Sessions pin the formula until you end them.</p>
                     <div class="session-status" id="session-status" hidden>
                         <span><b id="session-status-name">Session</b> <span id="session-status-time"></span></span>
                         <button class="ibtn-mini" id="session-end-btn" type="button">End session</button>
@@ -1475,6 +1522,7 @@
                         <span id="session-resume-text"></span>
                         <button class="ibtn-mini" id="session-resume-btn" type="button">Resume</button>
                     </div>
+                    <div id="session-settings" class="session-settings"></div>
                     <div id="session-grid" class="session-grid"></div>
                 </div>
                 <div class="sheet-pane" id="pane-presets" data-pane="presets" role="tabpanel" aria-labelledby="tab-presets" hidden>
@@ -1485,7 +1533,7 @@
                     <div id="preset-pane-body"></div>
                 </div>
                 <div class="sheet-pane" id="pane-export" data-pane="export" role="tabpanel" aria-labelledby="tab-export" hidden>
-                    <p class="sheet-p">Record the live output and download as a 44.1 kHz 16-bit stereo WAV file. Engage the engine before recording. Or hit the red REC dot in the header to record free-form and auto-download an MP3 when you press stop.</p>
+                    <p class="sheet-p">Record the live output and download as a 44.1 kHz 16-bit stereo WAV file. Engage the engine before recording. Or hit the red REC dot in the header to record free-form and auto-download an MP3 when you press stop. To capture a complete arranged session — length, composition changes and fade-out — arm <strong>Record complete session → MP3</strong> in the Sessions tab.</p>
                     <div class="preset-section-head" style="margin-top: 18px;">Length</div>
                     <div class="export-pills" role="radiogroup" aria-label="Recording length">
                         <button class="export-pill export-length" type="button" role="radio" data-length="15" aria-checked="false">15s</button>
@@ -1936,6 +1984,7 @@
             genMode: 'eno',
             drift: false,
             modSlots: defaultModSlots(),
+            formMod: { temperature: 0, polarity: 0, resonance: 0, density: 0, tune: 0 },
             fftData: new Uint8Array(256),
             duration: 180,
             isCF: false
@@ -3729,9 +3778,22 @@
 
         function effectiveValue(key) {
             const base = key === 'tune' ? state.tuning : state[key];
-            const off = (audio && audio.mod) ? (audio.mod[key] || 0) : 0;
-            const v = base + off;
+            const modOff = (audio && audio.mod) ? (audio.mod[key] || 0) : 0;
+            const formOff = (state.formMod && state.formMod[key]) || 0;
+            const v = base + modOff + formOff;
             return key === 'tune' ? v : Math.max(0, Math.min(1, v));
+        }
+
+        function resetFormMod() {
+            if (!state.formMod) {
+                state.formMod = { temperature: 0, polarity: 0, resonance: 0, density: 0, tune: 0 };
+                return;
+            }
+            state.formMod.temperature = 0;
+            state.formMod.polarity = 0;
+            state.formMod.resonance = 0;
+            state.formMod.density = 0;
+            state.formMod.tune = 0;
         }
 
         /* ---- Perlin Drift modulation layer ---- */
@@ -4595,6 +4657,8 @@
         let recStartedAt = 0;
         let recTimer = null;
         let recBusy = false;
+        let recAutoSession = false;
+        let recFileLabel = null;
 
         function formatRecTime(sec) {
             sec = Math.max(0, Math.floor(sec));
@@ -4633,12 +4697,15 @@
             if (recTimer) { clearInterval(recTimer); recTimer = null; }
         }
 
-        async function startLiveRec() {
-            if (recRecorder || recBusy) return;
-            if (exportRecorder) { showToast('Export recording in progress'); return; }
-            if (ddspBusy) { showToast('DDSP render in progress'); return; }
-            if (!audio.ctx || !audio.master) { showToast('Audio not ready — press ENGAGE first'); return; }
-            if (!state.isPlaying) { showToast('Engine is silent — press ENGAGE first'); return; }
+        async function startLiveRec(opts) {
+            const autoSession = !!(opts && opts.autoSession);
+            const fileLabel = opts && opts.fileLabel ? opts.fileLabel : null;
+            const silentToast = !!(opts && opts.silentToast);
+            if (recRecorder || recBusy) return false;
+            if (exportRecorder) { showToast('Export recording in progress'); return false; }
+            if (ddspBusy) { showToast('DDSP render in progress'); return false; }
+            if (!audio.ctx || !audio.master) { showToast('Audio not ready — press ENGAGE first'); return false; }
+            if (!state.isPlaying) { showToast('Engine is silent — press ENGAGE first'); return false; }
 
             let dest;
             try {
@@ -4646,7 +4713,7 @@
                 audio.master.connect(dest);
             } catch (e) {
                 showToast('Media capture not supported');
-                return;
+                return false;
             }
 
             const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
@@ -4657,7 +4724,7 @@
             } catch (e) {
                 try { audio.master.disconnect(dest); } catch (e2) {}
                 showToast('MediaRecorder not supported');
-                return;
+                return false;
             }
 
             recDest = dest;
@@ -4670,6 +4737,8 @@
                 recDest = null;
                 recChunks = [];
                 recBusy = false;
+                recAutoSession = false;
+                recFileLabel = null;
                 setRecUi(false);
                 showToast('Recording error: ' + ((ev.error && ev.error.name) || 'unknown'));
             };
@@ -4681,6 +4750,7 @@
                 recChunks = [];
                 recRecorder = null;
                 recBusy = true;
+                recAutoSession = false;
                 try { audio.master.disconnect(dest); } catch (e) {}
                 recDest = null;
                 setRecUi(false);
@@ -4696,10 +4766,13 @@
                         showToast(`Encoding MP3 (${bitrate} kbps)… ${Math.round(pct * 100)}%`);
                     });
                     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-                    const fname = `echo-${(state.active && state.active.id) || 'silent'}-${duration.toFixed(0)}s-${stamp}.mp3`;
+                    const baseLabel = fileLabel || `${(state.active && state.active.id) || 'silent'}-${duration.toFixed(0)}s`;
+                    const fname = `echo-${baseLabel}-${stamp}.mp3`;
+                    recFileLabel = null;
                     downloadBlob(mp3, fname);
-                    showToast(`Saved MP3 · ${duration.toFixed(1)}s · ${bitrate} kbps · ${(mp3.size / 1024).toFixed(0)} KB`);
+                    showToast(`Saved MP3${autoSession ? ' · complete session' : ''} · ${duration.toFixed(1)}s · ${bitrate} kbps · ${(mp3.size / 1024).toFixed(0)} KB`);
                 } catch (err) {
+                    recFileLabel = null;
                     showToast('MP3 encode failed: ' + (err && err.message || err));
                 } finally {
                     recBusy = false;
@@ -4712,15 +4785,20 @@
                 recRecorder = null;
                 recDest = null;
                 showToast('Failed to start recording');
-                return;
+                return false;
             }
 
             recStartedAt = performance.now();
+            recAutoSession = autoSession;
+            recFileLabel = fileLabel;
             setRecUi(true, 0);
-            showToast('Recording… press REC to stop');
+            if (!silentToast) {
+                showToast(autoSession ? 'Recording complete session → MP3…' : 'Recording… press REC to stop');
+            }
             recTimer = setInterval(() => {
                 setRecUi(true, (performance.now() - recStartedAt) / 1000);
             }, 200);
+            return true;
         }
 
         function stopLiveRec() {
@@ -5473,9 +5551,22 @@
            (pins the formula, optionally fades out at a deadline). Manual
            controls still work while a session is running. */
         const SESSION_MINUTES_KEY = 'echo-session-minutes';
+        const SESSION_FORM_KEY = 'echo-session-form';
+        const SESSION_MP3_KEY = 'echo-session-mp3';
         const SESSION_LAST_KEY = 'echo-last-intent';
-        const SESSION_DURATIONS = [5, 10, 20, 30, 45, 60];
+        const SESSION_DURATIONS = [5, 10, 15, 20, 30, 45, 60, 90];
+        const SESSION_MIN_MINUTES = 1;
+        const SESSION_MAX_MINUTES = 240;
+        const SESSION_DEFAULT_MINUTES = 20;
         const SESSION_FADE_MS = 8000;
+        const SESSION_FORMS = {
+            steady:  { label: 'Steady',  glyph: '—', desc: 'Keep the patch steady — no structural changes.' },
+            arc:     { label: 'Arc',     glyph: '⌒', desc: 'Sparse intro → slow build → peak → release, shaping Density, Thermal, Resonance, Polarity and Tune across the session.' },
+            wave:    { label: 'Wave',    glyph: '∿', desc: 'Three slow swells of density and brightness that rise and fall over the session.' },
+            ab:      { label: 'A/B',     glyph: '⇄', desc: 'Alternate between the starting formula and its paired formula in the same section (A · B · A · B).' },
+            odyssey: { label: 'Odyssey', glyph: '→', desc: 'Step through four formulas of the active section at even boundaries across the session.' }
+        };
+        const SESSION_FORM_ORDER = ['steady', 'arc', 'wave', 'ab', 'odyssey'];
 
         const INTENTS = {
             meditation: {
@@ -5562,27 +5653,255 @@
         let activeSession = null;
         let sessionGuardTimer = null;
 
+        function sanitizeSessionMinutes(raw) {
+            if (raw === null || raw === undefined || raw === '') return null;
+            const n = Math.round(Number(raw));
+            if (!Number.isFinite(n)) return null;
+            if (n === 0) return 0;
+            if (n < SESSION_MIN_MINUTES || n > SESSION_MAX_MINUTES) return null;
+            return n;
+        }
         function getSessionMinutes() {
-            let m = 20;
             try {
-                const v = Number(localStorage.getItem(SESSION_MINUTES_KEY));
-                if (SESSION_DURATIONS.includes(v)) m = v;
+                const raw = localStorage.getItem(SESSION_MINUTES_KEY);
+                if (raw !== null) {
+                    const v = sanitizeSessionMinutes(raw);
+                    if (v !== null) return v;
+                }
             } catch (e) {}
-            return m;
+            return SESSION_DEFAULT_MINUTES;
         }
         function setSessionMinutes(min) {
-            try { localStorage.setItem(SESSION_MINUTES_KEY, String(min)); } catch (e) {}
+            const v = sanitizeSessionMinutes(min);
+            if (v === null) return false;
+            try { localStorage.setItem(SESSION_MINUTES_KEY, String(v)); } catch (e) {}
+            return true;
+        }
+        function getSessionForm() {
+            try {
+                const id = localStorage.getItem(SESSION_FORM_KEY);
+                if (SESSION_FORMS[id]) return id;
+            } catch (e) {}
+            return 'steady';
+        }
+        function setSessionForm(id) {
+            if (!SESSION_FORMS[id]) return false;
+            try { localStorage.setItem(SESSION_FORM_KEY, id); } catch (e) {}
+            return true;
+        }
+        function getSessionMp3Armed() {
+            try { return localStorage.getItem(SESSION_MP3_KEY) === '1'; } catch (e) { return false; }
+        }
+        function setSessionMp3Armed(on) {
+            try { localStorage.setItem(SESSION_MP3_KEY, on ? '1' : '0'); } catch (e) {}
         }
         function getLastIntent() {
             try {
                 const raw = JSON.parse(localStorage.getItem(SESSION_LAST_KEY) || 'null');
                 if (!raw || !INTENTS[raw.id]) return null;
-                const minutes = SESSION_DURATIONS.includes(Number(raw.minutes)) ? Number(raw.minutes) : null;
-                return { id: raw.id, minutes };
+                const minutes = sanitizeSessionMinutes(raw.minutes);
+                const form = SESSION_FORMS[raw.form] ? raw.form : 'steady';
+                return { id: raw.id, minutes, form };
             } catch (e) { return null; }
         }
-        function saveLastIntent(intentId, minutes) {
-            try { localStorage.setItem(SESSION_LAST_KEY, JSON.stringify({ id: intentId, minutes: minutes || null, at: Date.now() })); } catch (e) {}
+        function saveLastIntent(intentId, minutes, form) {
+            try {
+                localStorage.setItem(SESSION_LAST_KEY, JSON.stringify({
+                    id: intentId,
+                    minutes: minutes || null,
+                    form: form || 'steady',
+                    at: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        /* ---- Composition forms: deterministic arrangement over session progress ---- */
+        function sessionFormProgress(session, now) {
+            if (!session || !session.endsAt) return null;
+            const total = Math.max(1, session.endsAt - session.startedAt);
+            return Math.max(0, Math.min(1, (now - session.startedAt) / total));
+        }
+        function formArcLevel(p) {
+            const smooth = (x) => {
+                x = Math.max(0, Math.min(1, x));
+                return x * x * (3 - 2 * x);
+            };
+            if (p < 0.72) return smooth(p / 0.72);
+            return 0.18 + 0.82 * (1 - smooth((p - 0.72) / 0.28));
+        }
+        function computeSessionForm(session, now) {
+            const formId = session.formId || 'steady';
+            const offsets = { temperature: 0, polarity: 0, resonance: 0, density: 0, tune: 0 };
+            if (formId === 'steady' || !session.endsAt) {
+                return { offsets, stage: 0, stageLabel: '', formula: null };
+            }
+            const p = sessionFormProgress(session, now);
+            let stage = 0, stageLabel = '', formula = null;
+            if (formId === 'arc') {
+                const env = formArcLevel(p);
+                const c = env - 0.42;
+                offsets.temperature = c * 0.34;
+                offsets.polarity = c * 0.24;
+                offsets.resonance = c * 0.32;
+                offsets.density = c * 0.46;
+                offsets.tune = c * 4.0;
+                stage = p < 0.18 ? 0 : p < 0.52 ? 1 : p < 0.72 ? 2 : 3;
+                stageLabel = ['INTRO', 'BUILD', 'PEAK', 'RELEASE'][stage];
+            } else if (formId === 'wave') {
+                const cycles = 3;
+                const env = 0.5 - 0.5 * Math.cos(2 * Math.PI * p * cycles);
+                const c = env - 0.35;
+                offsets.temperature = c * 0.30;
+                offsets.polarity = c * 0.22;
+                offsets.resonance = c * 0.28;
+                offsets.density = c * 0.42;
+                offsets.tune = c * 3.4;
+                stage = Math.min(cycles - 1, Math.floor(p * cycles));
+                stageLabel = `SWELL ${stage + 1}/${cycles}`;
+            } else if (formId === 'ab' || formId === 'odyssey') {
+                const list = (session.formSectionFormulas && session.formSectionFormulas.length)
+                    ? session.formSectionFormulas : [session.baseFormula].filter(Boolean);
+                stage = Math.min(3, Math.floor(p * 4));
+                if (formId === 'ab') {
+                    const isB = stage % 2 === 1;
+                    formula = isB ? session.pairFormula : session.baseFormula;
+                    stageLabel = isB ? 'B' : 'A';
+                } else {
+                    formula = list[stage % Math.max(1, list.length)] || session.baseFormula;
+                    stageLabel = `${stage + 1}/4`;
+                }
+                // gentle mid-session lift while formulas alternate
+                const lift = Math.sin(Math.PI * p) * 0.12;
+                offsets.density = lift;
+                offsets.temperature = lift * 0.7;
+                offsets.resonance = lift * 0.5;
+            }
+            return { offsets, stage, stageLabel, formula };
+        }
+        function formatSessionCap(session) {
+            if (!session) return '';
+            const form = SESSION_FORMS[session.formId];
+            const formPart = form && session.formId !== 'steady'
+                ? ` · ${form.label.toUpperCase()}${session.stageLabel ? ` · ${session.stageLabel}` : ''}`
+                : '';
+            return `${session.glyph} ${session.label.toUpperCase()}${formPart} · ${session.minutes ? 'REMAINING' : 'ELAPSED'}`;
+        }
+        function resetSessionFormMod() {
+            resetFormMod();
+        }
+        function applySessionForm(now) {
+            const s = activeSession;
+            if (!s) return;
+            const t = Number.isFinite(now) ? now : Date.now();
+            const calc = computeSessionForm(s, t);
+            const fm = state.formMod || (state.formMod = { temperature: 0, polarity: 0, resonance: 0, density: 0, tune: 0 });
+            let changed = false;
+            for (const k of Object.keys(calc.offsets)) {
+                const val = Math.round(calc.offsets[k] * 10000) / 10000;
+                if (fm[k] !== val) { fm[k] = val; changed = true; }
+            }
+            const stageChanged = s.formStage !== calc.stage || s.stageLabel !== calc.stageLabel;
+            if (stageChanged) {
+                s.formStage = calc.stage;
+                s.stageLabel = calc.stageLabel;
+                s.capText = formatSessionCap(s);
+            }
+            if (calc.formula && state.isPlaying && (!state.active || state.active.id !== calc.formula.id)) {
+                const nextFormula = calc.formula;
+                if (typeof activate === 'function') activate(nextFormula);
+                if (activeSession === s) {
+                    const formLabel = s.formId !== 'steady' && SESSION_FORMS[s.formId] ? ` · ${SESSION_FORMS[s.formId].label}` : '';
+                    s.detail = nextFormula.name + (s.isRandom ? ` · ${SESSION_MODE_NAMES[state.genMode] || state.genMode}` : '') + formLabel;
+                    s.capText = formatSessionCap(s);
+                }
+                changed = true;
+            }
+            if (changed && audio && audio.init && audio.ctx) audio.sync();
+            if (stageChanged) updateSessionChrome();
+        }
+        function renderSessionSettings() {
+            const wrap = document.getElementById('session-settings');
+            if (!wrap) return;
+            const minutes = getSessionMinutes();
+            const formId = getSessionForm();
+            const form = SESSION_FORMS[formId] || SESSION_FORMS.steady;
+            const armed = getSessionMp3Armed();
+            const custom = minutes > 0 && !SESSION_DURATIONS.includes(minutes) ? minutes : '';
+            wrap.innerHTML = `
+                <div class="session-setting-row">
+                    <div class="session-setting-head">
+                        <span class="session-setting-label">Session length</span>
+                        <span class="session-setting-value" id="session-length-readout">${minutes ? minutes + ' min' : 'Open-ended'}</span>
+                    </div>
+                    <div class="session-pills" role="group" aria-label="Session length in minutes">
+                        ${SESSION_DURATIONS.map(m => `<button class="session-pill session-length-pill" type="button" data-session-minutes="${m}" aria-pressed="${m === minutes}">${m}m</button>`).join('')}
+                        <button class="session-pill session-length-pill" type="button" data-session-minutes="0" aria-pressed="${minutes === 0}" title="Open-ended session — no timer">∞</button>
+                        <span class="session-custom-wrap">
+                            <input id="session-length-custom" class="session-custom-input" type="number" min="${SESSION_MIN_MINUTES}" max="${SESSION_MAX_MINUTES}" step="1" value="${custom}" placeholder="Custom" aria-label="Custom session length in minutes" inputmode="numeric">
+                            <span class="session-custom-unit">min</span>
+                            <button id="session-length-apply" class="session-pill" type="button">Set</button>
+                        </span>
+                    </div>
+                </div>
+                <div class="session-setting-row">
+                    <div class="session-setting-head">
+                        <span class="session-setting-label">Composition</span>
+                        <span class="session-setting-value">${form.glyph} ${form.label}</span>
+                    </div>
+                    <div class="session-pills" role="group" aria-label="Session composition form">
+                        ${SESSION_FORM_ORDER.map(id => `<button class="session-pill session-form-pill" type="button" data-session-form="${id}" aria-pressed="${id === formId}" title="${SESSION_FORMS[id].desc}">${SESSION_FORMS[id].glyph} ${SESSION_FORMS[id].label}</button>`).join('')}
+                    </div>
+                    <p class="session-form-desc" id="session-form-desc">${form.desc}</p>
+                </div>
+                <div class="session-setting-row">
+                    <button id="session-mp3-toggle" class="session-mp3-toggle" type="button" role="switch" aria-checked="${armed}" aria-label="Record complete session to MP3">${armed ? '●' : '○'} Record complete session → MP3</button>
+                    <p class="session-form-desc">When armed, starting a timed session records the full arrangement — form changes and fade-out — and auto-downloads a ready-to-arrange MP3.</p>
+                </div>`;
+            wrap.querySelectorAll('.session-length-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const m = Number(btn.dataset.sessionMinutes);
+                    if (m === 0 && getSessionForm() !== 'steady') {
+                        setSessionForm('steady');
+                        showToast('Open-ended selected · composition reset to Steady');
+                    }
+                    setSessionMinutes(m);
+                    renderSessionPane();
+                });
+            });
+            const applyCustom = () => {
+                const input = document.getElementById('session-length-custom');
+                if (!input) return;
+                const v = sanitizeSessionMinutes(input.value);
+                if (v === null || v === 0) {
+                    showToast(`Enter ${SESSION_MIN_MINUTES}–${SESSION_MAX_MINUTES} minutes`);
+                    input.value = custom || '';
+                    return;
+                }
+                setSessionMinutes(v);
+                renderSessionPane();
+            };
+            const applyBtn = document.getElementById('session-length-apply');
+            if (applyBtn) applyBtn.addEventListener('click', applyCustom);
+            const customInput = document.getElementById('session-length-custom');
+            if (customInput) customInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); applyCustom(); }
+            });
+            wrap.querySelectorAll('.session-form-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.sessionForm;
+                    if (!SESSION_FORMS[id]) return;
+                    setSessionForm(id);
+                    if (id !== 'steady' && getSessionMinutes() === 0) setSessionMinutes(SESSION_DEFAULT_MINUTES);
+                    renderSessionPane();
+                });
+            });
+            const mp3Btn = document.getElementById('session-mp3-toggle');
+            if (mp3Btn) mp3Btn.addEventListener('click', () => {
+                const next = !getSessionMp3Armed();
+                setSessionMp3Armed(next);
+                renderSessionSettings();
+                showToast(next ? 'Complete session → MP3 armed' : 'Session MP3 recording off');
+            });
         }
 
         /* Screen Wake Lock — keep the display on while a session is running. */
@@ -5683,6 +6002,7 @@
             audio.cancelCrossfade();
             audio.kill(audio.layers.A); audio.kill(audio.layers.B);
             audio.setGenMode('off');
+            resetFormMod();
             restoreMasterGain();
             syncDriftLayer();
             vizFadeStart = 0;
@@ -5757,28 +6077,32 @@
                     resume.style.setProperty('--intent-color', def.color);
                     const text = document.getElementById('session-resume-text');
                     if (text) {
-                        text.innerHTML = `Resume last · <b>${def.glyph} ${def.label}</b>` + (def.timed && last.minutes ? ` · <b>${last.minutes} min</b>` : '');
+                        const formLabel = last.form && last.form !== 'steady' && SESSION_FORMS[last.form] ? ` · <b>${SESSION_FORMS[last.form].label}</b>` : '';
+                        text.innerHTML = `Resume last · <b>${def.glyph} ${def.label}</b>` + (last.minutes ? ` · <b>${last.minutes} min</b>` : '') + formLabel;
                     }
                 }
             }
         }
 
-        function sessionCardHtml(id, minutes) {
+        function sessionCardHtml(id, minutes, formId) {
             const def = INTENTS[id];
+            const form = SESSION_FORMS[formId] || SESSION_FORMS.steady;
             const live = !!activeSession && activeSession.intentId === id;
+            const lengthMeta = minutes ? (def.timed ? 'self-fading' : `${minutes} min`) : 'open-ended';
+            const formMeta = formId !== 'steady' ? `<span>${form.glyph} ${form.label}</span>` : '';
             let meta;
             if (def.random) {
-                meta = '<span>Any formula</span><span>Any mode</span><span>Fresh roll</span>';
+                meta = `<span>Any formula</span><span>Any mode</span><span>${lengthMeta}</span>${formMeta}`;
             } else {
                 const f = allFormulas.find(x => x.id === def.formulaId);
-                meta = `<span>${f ? f.name : '—'}</span><span>${def.glyph} ${SESSION_MODE_NAMES[def.mode]}</span><span>${def.timed ? 'self-fading' : 'open-ended'}</span>`;
+                meta = `<span>${f ? f.name : '—'}</span><span>${def.glyph} ${SESSION_MODE_NAMES[def.mode]}</span><span>${lengthMeta}</span>${formMeta}`;
             }
             const durations = def.timed ? `
                 <div class="intent-durations" role="group" aria-label="Session length in minutes">
                     ${SESSION_DURATIONS.map(m => `<button class="intent-dur" type="button" data-minutes="${m}" aria-pressed="${m === minutes}" title="${m} minute session">${m}m</button>`).join('')}
                 </div>` : '';
             const practice = def.practice ? `<span class="intent-practice"><b>Practice</b>${def.practice}</span>` : '';
-            const aria = def.timed ? `Start a ${minutes} minute ${def.label}` : `Start ${def.label}`;
+            const aria = def.timed ? `Start a ${minutes ? minutes + ' minute' : 'timed'} ${def.label}` : `Start ${def.label}`;
             const wideClass = (def.random || def.wide) ? ' intent-card--random' : '';
             return `<article class="intent-card${wideClass}${live ? ' is-active' : ''}" data-intent="${id}" style="--i-color:${def.color}">
                 <span class="intent-live"${live ? '' : ' hidden'}>Active</span>
@@ -5798,29 +6122,30 @@
         }
 
         function renderSessionPane() {
+            renderSessionSettings();
             const grid = document.getElementById('session-grid');
             if (!grid) return;
             const minutes = getSessionMinutes();
-            let html = INTENT_ORDER.map(id => sessionCardHtml(id, minutes)).join('');
+            const formId = getSessionForm();
+            let html = INTENT_ORDER.map(id => sessionCardHtml(id, minutes, formId)).join('');
             html += `<div class="session-group-head">
                 <span class="session-group-title">Improvisation · Five Modes of Creative Flow</span>
-                <span class="session-group-sub">Open-ended backdrops for playing along. Each mode sets a different musical constraint — listen, lock to a pulse, trade phrases, shape texture, then build and release. Pair with Timed Session when you want a hard stop.</span>
+                <span class="session-group-sub">Backdrops for playing along — choose any session length above, or ∞ for open-ended. Each mode sets a different musical constraint: listen, lock to a pulse, trade phrases, shape texture, then build and release. Pair with a Composition form and session MP3 for a complete piece.</span>
             </div>`;
-            html += FLOW_INTENT_ORDER.map(id => sessionCardHtml(id, minutes)).join('');
+            html += FLOW_INTENT_ORDER.map(id => sessionCardHtml(id, minutes, formId)).join('');
             grid.innerHTML = html;
 
             grid.querySelectorAll('[data-intent-start]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const id = btn.dataset.intentStart;
-                    const def = INTENTS[id];
-                    startSession(id, def && def.timed ? { minutes: getSessionMinutes() } : undefined);
+                    startSession(id, { minutes: getSessionMinutes(), form: getSessionForm() });
                 });
             });
             grid.querySelectorAll('.intent-dur').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const m = Number(btn.dataset.minutes);
                     setSessionMinutes(m);
-                    startSession('timed', { minutes: m });
+                    startSession('timed', { minutes: m, form: getSessionForm() });
                 });
             });
             updateSessionChrome();
@@ -5833,12 +6158,25 @@
         function endSessionState() {
             activeSession = null;
             releaseWakeLock();
+            resetFormMod();
+            if (audio && audio.init && audio.ctx) audio.sync();
             updateSessionChrome();
+        }
+
+        function stopSessionAutoRec() {
+            if (typeof recRecorder !== 'undefined' && recRecorder && recAutoSession) {
+                recAutoSession = false;
+                stopLiveRec();
+                return true;
+            }
+            recAutoSession = false;
+            return false;
         }
 
         function abortSession() {
             if (!activeSession) return;
             clearSessionTimers();
+            stopSessionAutoRec();
             endSessionState();
             restoreMasterGain();
         }
@@ -5857,9 +6195,10 @@
             const s = activeSession;
             if (!s) return;
             clearSessionTimers();
+            stopSessionAutoRec();
             endSessionState();
             stopEngineCore();
-            showToast(`${s.label} complete` + (s.minutes ? ` · ${s.minutes} min` : ''));
+            showToast(`${s.label} complete` + (s.minutes ? ` · ${s.minutes} min` : '') + (s.formId !== 'steady' && SESSION_FORMS[s.formId] ? ` · ${SESSION_FORMS[s.formId].label}` : ''));
         }
 
         function sessionGuard() {
@@ -5869,6 +6208,7 @@
             if (activeSession.endsAt) {
                 const rem = activeSession.endsAt - Date.now();
                 if (rem <= 0) { completeSession(); return; }
+                applySessionForm();
                 if (rem <= SESSION_FADE_MS && !activeSession.fading) {
                     activeSession.fading = true;
                     scheduleSessionFade(rem / 1000);
@@ -5893,8 +6233,10 @@
             btn.addEventListener('click', () => {
                 const last = getLastIntent();
                 if (!last) return;
-                const def = INTENTS[last.id];
-                startSession(last.id, def && def.timed ? { minutes: last.minutes || getSessionMinutes() } : undefined);
+                startSession(last.id, {
+                    minutes: last.minutes !== null && last.minutes !== undefined ? last.minutes : getSessionMinutes(),
+                    form: last.form || getSessionForm()
+                });
             });
         })();
 
@@ -5906,6 +6248,19 @@
                 : { formulaId: def.formulaId, mode: def.mode, params: def.params };
             const formula = allFormulas.find(f => f.id === recipe.formulaId);
             if (!formula) { showToast('Formula unavailable'); return; }
+
+            const formId = (opts && opts.form && SESSION_FORMS[opts.form]) ? opts.form : getSessionForm();
+            const form = SESSION_FORMS[formId] || SESSION_FORMS.steady;
+            let minutes;
+            if (opts && opts.minutes !== undefined && opts.minutes !== null) {
+                const requested = sanitizeSessionMinutes(opts.minutes);
+                minutes = requested !== null ? requested : getSessionMinutes();
+            } else {
+                minutes = getSessionMinutes();
+            }
+            if (def.timed && minutes === 0) minutes = SESSION_DEFAULT_MINUTES;
+            if (formId !== 'steady' && minutes === 0) minutes = SESSION_DEFAULT_MINUTES;
+            const sessionMinutes = minutes > 0 ? minutes : null;
 
             abortSession();
             await audio.setup();
@@ -5924,7 +6279,13 @@
             updateGenBtnUI();
             audio.sync();
 
-            const minutes = def.timed ? Math.max(1, Math.round((opts && opts.minutes) || getSessionMinutes())) : null;
+            const sectionKey = formula.section || state.currentSec;
+            const sectionFormulas = (SECTIONS[sectionKey] && SECTIONS[sectionKey].formulas) || allFormulas;
+            const startIdx = Math.max(0, sectionFormulas.findIndex(f => f.id === formula.id));
+            const pairFormula = sectionFormulas[(startIdx + 1) % Math.max(1, sectionFormulas.length)] || formula;
+            const formSectionFormulas = [0, 1, 2, 3].map(i => sectionFormulas[(startIdx + i) % Math.max(1, sectionFormulas.length)] || formula);
+            const formPart = formId !== 'steady' ? ` · ${form.label}` : '';
+
             const now = Date.now();
             activeSession = {
                 intentId,
@@ -5932,22 +6293,45 @@
                 glyph: def.glyph,
                 color: def.color,
                 startedAt: now,
-                endsAt: minutes ? now + minutes * 60000 : null,
-                minutes,
+                endsAt: sessionMinutes ? now + sessionMinutes * 60000 : null,
+                minutes: sessionMinutes,
+                formId,
+                formStage: -1,
+                stageLabel: '',
+                formSectionFormulas,
+                baseFormula: formula,
+                pairFormula,
+                isRandom: !!def.random,
                 fading: false,
-                detail: formula.name + (def.random ? ' · ' + SESSION_MODE_NAMES[recipe.mode] : ''),
-                capText: `${def.glyph} ${def.label.toUpperCase()} · ${minutes ? 'REMAINING' : 'ELAPSED'}`
+                detail: formula.name + (def.random ? ' · ' + SESSION_MODE_NAMES[recipe.mode] : '') + formPart,
+                capText: ''
             };
+            activeSession.capText = formatSessionCap(activeSession);
 
             await activate(formula);
             restoreMasterGain();
-            saveLastIntent(intentId, minutes);
+            applySessionForm(Date.now());
+            let recordingSession = false;
+            if (getSessionMp3Armed()) {
+                if (!sessionMinutes) {
+                    showToast('Complete-session MP3 needs a timed length — choose minutes');
+                } else if (recRecorder || recBusy || exportRecorder || ddspBusy) {
+                    showToast('Session MP3 skipped — another recording is active');
+                } else {
+                    recordingSession = await startLiveRec({
+                        autoSession: true,
+                        fileLabel: `${formula.id}-${formId}-${sessionMinutes}m`,
+                        silentToast: true
+                    });
+                }
+            }
+            saveLastIntent(intentId, sessionMinutes, formId);
             acquireWakeLock();
 
             closeModal();
             renderSessionPane();
             sessionGuardTimer = setInterval(sessionGuard, 250);
-            showToast(`${def.label} · ${formula.name}` + (minutes ? ` · ${minutes} min` : ''));
+            showToast(`${def.label} · ${formula.name}` + (formId !== 'steady' ? ` · ${form.label}` : '') + (sessionMinutes ? ` · ${sessionMinutes} min` : ' · open') + (recordingSession ? ' · recording MP3' : ''));
         }
 
         (function wireSessionEnd() {
@@ -6008,9 +6392,12 @@
                 const params = new URLSearchParams(location.search);
                 const id = params.get('intent');
                 if (!id || !INTENTS[id]) return null;
-                const minsRaw = Number(params.get('minutes'));
-                const minutes = INTENTS[id].timed && SESSION_DURATIONS.includes(minsRaw) ? minsRaw : undefined;
-                return { id, minutes };
+                const minsRaw = params.get('minutes');
+                const parsedMins = minsRaw !== null ? sanitizeSessionMinutes(minsRaw) : null;
+                const minutes = parsedMins !== null ? parsedMins : undefined;
+                const formRaw = params.get('form');
+                const form = SESSION_FORMS[formRaw] ? formRaw : undefined;
+                return { id, minutes, form };
             } catch (e) { return null; }
         }
 
@@ -6021,7 +6408,7 @@
             intro.style.opacity = '0';
             setTimeout(() => intro.remove(), 1000);
             if (launch) {
-                await startSession(launch.id, launch.minutes ? { minutes: launch.minutes } : undefined);
+                await startSession(launch.id, { minutes: launch.minutes, form: launch.form });
             } else if (state.active) {
                 activate(state.active);
             } else {

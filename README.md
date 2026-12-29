@@ -31,10 +31,9 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
   independent Perlin Drift layer, and persist in saved state, presets and
   shared URLs.
 - **Intent sessions** — one-tap presets that pick formula, mode and macros for
-  you: Meditation, Awareness, Calm Abiding, Timed Session (5–60 min, self-
-  fading) and Random. A second group — **Improvisation · Five Modes of
-  Creative Flow** — adds open-ended practice backdrops, each with a one-line
-  prompt:
+  you: Meditation, Awareness, Calm Abiding, Timed Session and Random. A
+  second group — **Improvisation · Five Modes of Creative Flow** — adds
+  practice backdrops, each with a one-line prompt:
   - **◌ Listen** — Dark Matter + Ambient, sparse and spacious; *wait two
     breaths, answer with one long tone, leave space.*
   - **∿ Pulse** — Vortex 3-6-9 + Euclidean polyrhythms; *lock one rhythm,
@@ -45,9 +44,30 @@ on phones, and the layout stacks cleanly from 320px up to desktop.
     with texture, dynamics and articulation.*
   - **▲ Surge** — Radiant Energy + Turing Machine; *start locked and quiet,
     raise intensity in waves, peak once, then let it fall away.*
-  Sessions pin the formula, keep the screen awake, and remember your last
-  intent so you can resume it. Creative-flow modes also deep-link with
+  **Session length** is selectable for every intent in the Sessions tab:
+  presets 5/10/15/20/30/45/60/90 min, any custom value from 1–240 min, or
+  open-ended `∞`. Timed sessions self-fade over the final 8 seconds and stop
+  cleanly. **Composition forms** shape the session over its length:
+  - **Steady** — no structural change
+  - **Arc** — sparse intro → build → peak → release (Density, Thermal,
+    Resonance, Polarity and Tune)
+  - **Wave** — three slow swells of density and brightness
+  - **A/B** — alternates the starting formula with its paired formula in the
+    same section (A · B · A · B) via crossfades
+  - **Odyssey** — steps through four formulas of the active section at even
+    boundaries
+
+  Sessions pin the formula (unless the form changes it), keep the screen awake,
+  and remember your last intent so you can resume it. Deep links accept
+  `?intent=…`, any `minutes=1–240`, and `form=steady|arc|wave|ab|odyssey` for
+  every intent. Creative-flow modes deep-link with
   `?intent=flow-listen|flow-pulse|flow-weave|flow-drift|flow-surge`.
+- **Complete-session MP3** — arm **Record complete session → MP3** in the
+  Sessions tab before starting a timed session. ECHO records the full
+  arrangement from the master bus — length, composition changes and the final
+  fade — then auto-encodes and downloads an MP3 named
+  `echo-<formula>-<form>-<minutes>m-<timestamp>.mp3`, ready to use as the
+  foundation for a complete song.
 - **Capture & share** — record live output to MP3 (128–320 kbps, 192 default;
   encoded in a worker, auto-download on stop) or export 15/30/60 s WAV (16-bit
   stereo); save browser-local presets or share exact patches with a URL.
@@ -133,7 +153,10 @@ npm test                          # builds dist/ then runs Playwright smoke test
 ```
 
 Playwright covers boot/crossfade/stop, mode picker + Turing/Markov/Perlin Drift
-persistence, restored-formula resume + `?intent=` deep links, worker MP3
+persistence, restored-formula resume + `?intent=` deep links, selectable
+session lengths (preset/custom/open-ended/deep-link), composition forms
+(Arc/Wave automation, A/B + Odyssey formula crossfades, reset on end),
+complete-session auto MP3 recording, worker MP3
 recording + fallback, DDSP bridge health/model persistence/capture + download
 and offline state, auto-detected instrument engines + user models + instrument
 rendering without capture, offline auto-recheck/heartbeat, modulation matrix

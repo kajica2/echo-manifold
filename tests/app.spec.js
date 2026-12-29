@@ -469,6 +469,222 @@ test('modulation matrix: slots route continuous sources to targets with bipolar 
   await expect.poll(() => page.evaluate(() => ({ timer: !!driftTimer, t: audio.mod.temperature, r: audio.mod.resonance, u: audio.mod.tune }))).toEqual({ timer: false, t: 0, r: 0, u: 0 });
 });
 
+test('session length: presets, custom minutes and open-ended apply to any intent, persist and deep-link', async ({ page }) => {
+  await enterApp(page);
+  await page.click('#session-btn');
+  await expect(page.locator('#session-settings')).toBeVisible();
+  await expect(page.locator('#session-settings .session-length-pill')).toHaveCount(9);
+
+  // Pick 15m and start a creative-flow session (previously always open-ended).
+  await page.click('.session-length-pill[data-session-minutes="15"]');
+  await expect.poll(() => page.evaluate(() => getSessionMinutes())).toBe(15);
+  expect(await page.evaluate(() => localStorage.getItem('echo-session-minutes'))).toBe('15');
+  await expect(page.locator('#session-length-readout')).toHaveText('15 min');
+  await page.click('[data-intent-start="flow-listen"]');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    label: activeSession.label, minutes: activeSession.minutes, timed: !!activeSession.endsAt, form: activeSession.formId,
+  }))).toEqual({ label: 'Listen', minutes: 15, timed: true, form: 'steady' });
+  const span = await page.evaluate(() => activeSession.endsAt - activeSession.startedAt);
+  expect(span).toBeGreaterThan(15 * 60000 - 5000);
+  expect(span).toBeLessThan(15 * 60000 + 5000);
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  // Custom length.
+  await page.click('#session-btn');
+  await page.fill('#session-length-custom', '7');
+  await page.click('#session-length-apply');
+  await expect.poll(() => page.evaluate(() => getSessionMinutes())).toBe(7);
+  await expect(page.locator('#session-length-readout')).toHaveText('7 min');
+  await page.click('[data-intent-start="meditation"]');
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.minutes)).toBe(7);
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  // Invalid custom length is rejected and reverted.
+  await page.click('#session-btn');
+  await page.fill('#session-length-custom', '999');
+  await page.click('#session-length-apply');
+  await expect.poll(() => page.locator('#toast').textContent()).toContain('Enter 1–240 minutes');
+  expect(await page.evaluate(() => getSessionMinutes())).toBe(7);
+
+  // Open-ended.
+  await page.click('.session-length-pill[data-session-minutes="0"]');
+  await expect.poll(() => page.evaluate(() => getSessionMinutes())).toBe(0);
+  await expect(page.locator('#session-length-readout')).toHaveText('Open-ended');
+  expect(await page.evaluate(() => localStorage.getItem('echo-session-minutes'))).toBe('0');
+  await page.click('[data-intent-start="flow-pulse"]');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    minutes: activeSession.minutes, endsAt: activeSession.endsAt,
+  }))).toEqual({ minutes: null, endsAt: null });
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  // Deep link accepts custom minutes (and form) for a non-timed intent.
+  await page.goto('/echo-manifold/?intent=meditation&minutes=12&form=wave');
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  await page.click('#enter-btn');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    id: activeSession.intentId, minutes: activeSession.minutes, timed: !!activeSession.endsAt, form: activeSession.formId,
+  }))).toEqual({ id: 'meditation', minutes: 12, timed: true, form: 'wave' });
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  // Saved open-ended choice persists across reload.
+  await page.goto('/echo-manifold/');
+  await page.locator('#intro-overlay').waitFor({ state: 'visible', timeout: 15000 });
+  expect(await page.evaluate(() => getSessionMinutes())).toBe(0);
+});
+
+test('composition forms: Arc and Wave automate macros, A/B and Odyssey crossfade formulas, reset on end', async ({ page }) => {
+  await enterApp(page);
+  await page.click('#session-btn');
+  await expect(page.locator('#session-settings .session-form-pill')).toHaveCount(5);
+  await page.click('.session-form-pill[data-session-form="arc"]');
+  await expect.poll(() => page.evaluate(() => getSessionForm())).toBe('arc');
+  await expect(page.locator('#session-form-desc')).toContainText('Sparse intro');
+  await page.click('.session-length-pill[data-session-minutes="5"]');
+  await page.click('[data-intent-start="meditation"]');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    form: activeSession.formId, minutes: activeSession.minutes, stage: activeSession.stageLabel,
+  }))).toEqual({ form: 'arc', minutes: 5, stage: 'INTRO' });
+
+  const arc = await page.evaluate(() => {
+    const s = activeSession;
+    const total = s.endsAt - s.startedAt;
+    const now = Date.now();
+    s.startedAt = now - total * 0.62;
+    s.endsAt = now + total * 0.38;
+    applySessionForm();
+    return { mod: { ...state.formMod }, density: effectiveValue('density'), stage: s.stageLabel };
+  });
+  expect(arc.stage).toBe('PEAK');
+  expect(arc.mod.density).toBeGreaterThan(0.05);
+  expect(arc.mod.tune).toBeGreaterThan(0.1);
+  expect(Math.abs(arc.density - 0.30)).toBeGreaterThan(0.02);
+
+  const intro = await page.evaluate(() => {
+    const s = activeSession;
+    const total = 300000;
+    const now = Date.now();
+    s.startedAt = now - total * 0.04;
+    s.endsAt = now + total * 0.96;
+    applySessionForm();
+    return { mod: { ...state.formMod }, stage: s.stageLabel };
+  });
+  expect(intro.stage).toBe('INTRO');
+  expect(intro.mod.density).toBeLessThan(arc.mod.density);
+  expect(intro.mod.tune).toBeLessThan(arc.mod.tune);
+
+  const wave = await page.evaluate(() => {
+    const s = activeSession;
+    const total = 300000;
+    const now = Date.now();
+    s.formId = 'wave';
+    s.startedAt = now - total * 0.1667;
+    s.endsAt = now + total * 0.8333;
+    applySessionForm();
+    const firstSwell = { mod: { ...state.formMod }, stage: s.stageLabel };
+    s.startedAt = now - total * 0.34;
+    s.endsAt = now + total * 0.66;
+    applySessionForm();
+    const trough = { mod: { ...state.formMod }, stage: s.stageLabel };
+    return { firstSwell, trough };
+  });
+  expect(wave.firstSwell.stage).toBe('SWELL 1/3');
+  expect(wave.trough.stage).toBe('SWELL 2/3');
+  expect(wave.firstSwell.mod.density).toBeGreaterThan(wave.trough.mod.density);
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => ({
+    playing: state.isPlaying, session: activeSession, mod: { ...state.formMod },
+  }))).toEqual({
+    playing: false, session: null,
+    mod: { temperature: 0, polarity: 0, resonance: 0, density: 0, tune: 0 },
+  });
+
+  // A/B alternates base and paired formula within the section.
+  await page.click('#session-btn');
+  await page.click('.session-form-pill[data-session-form="ab"]');
+  await page.click('.session-length-pill[data-session-minutes="5"]');
+  await page.click('[data-intent-start="meditation"]');
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.formId)).toBe('ab');
+  const ab = await page.evaluate(() => {
+    const list = SECTIONS[state.currentSec].formulas.map(f => f.id);
+    const base = state.active.id;
+    return { base, pair: list[(list.indexOf(base) + 1) % list.length] };
+  });
+  await page.evaluate(() => {
+    const s = activeSession; const total = 300000; const now = Date.now();
+    s.startedAt = now - total * 0.35; s.endsAt = now + total * 0.65;
+    applySessionForm();
+  });
+  await expect.poll(() => page.evaluate(() => state.active && state.active.id)).toBe(ab.pair);
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.stageLabel)).toBe('B');
+  await page.evaluate(() => {
+    const s = activeSession; const total = 300000; const now = Date.now();
+    s.startedAt = now - total * 0.6; s.endsAt = now + total * 0.4;
+    applySessionForm();
+  });
+  await expect.poll(() => page.evaluate(() => state.active && state.active.id)).toBe(ab.base);
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.stageLabel)).toBe('A');
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+
+  // Odyssey steps through four formulas of the active section.
+  await page.click('#session-btn');
+  await page.click('.session-form-pill[data-session-form="odyssey"]');
+  await page.click('[data-intent-start="meditation"]');
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.formId)).toBe('odyssey');
+  const odysseyExpected = await page.evaluate(() => {
+    const list = SECTIONS[state.currentSec].formulas.map(f => f.id);
+    const base = state.active.id;
+    return list[(list.indexOf(base) + 2) % list.length];
+  });
+  await page.evaluate(() => {
+    const s = activeSession; const total = 300000; const now = Date.now();
+    s.startedAt = now - total * 0.6; s.endsAt = now + total * 0.4;
+    applySessionForm();
+  });
+  await expect.poll(() => page.evaluate(() => state.active && state.active.id)).toBe(odysseyExpected);
+  await expect.poll(() => page.evaluate(() => activeSession && activeSession.stageLabel)).toBe('3/4');
+  await page.click('#stop-btn');
+  await expect.poll(() => page.evaluate(() => state.isPlaying)).toBe(false);
+});
+
+test('session MP3: armed complete-session recording auto-starts, auto-stops and downloads a structured MP3', async ({ page }, testInfo) => {
+  await enterApp(page);
+  await page.click('#session-btn');
+  await page.click('.session-length-pill[data-session-minutes="5"]');
+  await page.click('.session-form-pill[data-session-form="arc"]');
+  await page.click('#session-mp3-toggle');
+  await expect(page.locator('#session-mp3-toggle')).toHaveAttribute('aria-checked', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('echo-session-mp3'))).toBe('1');
+  await page.click('[data-intent-start="meditation"]');
+  await expect.poll(() => page.evaluate(() => activeSession && ({
+    label: activeSession.label, form: activeSession.formId, minutes: activeSession.minutes,
+  }))).toEqual({ label: 'Meditation', form: 'arc', minutes: 5 });
+  await expect(page.locator('#rec-btn')).toHaveClass(/recording/);
+  await expect.poll(() => page.evaluate(() => recAutoSession)).toBe(true);
+  expect(await page.evaluate(() => recFileLabel)).toBe('sch-arc-5m');
+
+  await page.waitForTimeout(1400);
+  // Shorten the remaining session so the normal fade + complete path runs quickly.
+  await page.evaluate(() => { activeSession.endsAt = Date.now() + 250; });
+  const dlPromise = page.waitForEvent('download', { timeout: 20000 });
+  const dl = await dlPromise;
+  const file = testInfo.outputPath('session-complete.mp3');
+  await dl.saveAs(file);
+  const buf = fs.readFileSync(file);
+  expect(buf.length).toBeGreaterThan(5000);
+  expect(findMp3Frame(buf)).toBeGreaterThanOrEqual(0);
+  expect(dl.suggestedFilename()).toMatch(/^echo-sch-arc-5m-.*\.mp3$/);
+  await expect.poll(() => page.evaluate(() => ({
+    playing: state.isPlaying, session: activeSession, rec: recRecorder, auto: recAutoSession,
+  }))).toEqual({ playing: false, session: null, rec: null, auto: false });
+  await expect.poll(() => page.locator('#toast').textContent(), { timeout: 10000 }).toContain('complete session');
+  await expect.poll(() => page.locator('#rec-btn').isDisabled(), { timeout: 10000 }).toBe(false);
+});
+
 test('DDSP: bridge health, model/slider persistence, capture + auto-download, offline state', async ({ page }, testInfo) => {
   await enterApp(page);
   const models = ['Flute', 'Violin', 'Trumpet', 'Saxophone', 'Bassoon', 'Clarinet', 'Melodica', 'Sitar', 'Trombone', 'Tuba', 'Vowels'];
